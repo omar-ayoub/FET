@@ -1,0 +1,291 @@
+# SPEC KIT PROMPT — Pillars Voice Ops (Complete v2.1)
+
+> **Instructions:** Copy everything below this line and paste it into Claude with Spec Kit enabled. This generates a full project constitution.
+
+---
+
+You are a Senior Software Architect using Spec Kit. Generate a complete project constitution for the following project. The constitution must be structured, exhaustive, and ready for any developer to build from without questions.
+
+## PROJECT: Pillars Voice Ops
+
+### ELEVATOR PITCH
+A high-speed, offline-first Progressive Web App (PWA) for field employees of Pillars, an event management company in Cairo, Egypt. Employees capture expenses by voice recording and/or receipt photo. AI extracts structured data (amount, vendor, category) from the audio. The operator reviews and corrects AI output, then syncs to the central database. Corrections feed back into the AI, making it progressively smarter without model fine-tuning. Everything works offline first — network is an enhancement, not a requirement.
+
+### TARGET USERS
+- Field employees of Pillars (event coordinators, drivers, logistics staff) working at venues across Egypt
+- Back-office accounting staff who review synced expenses
+- All users are Arabic-speaking (Egyptian dialect) with varying technical literacy
+
+### CORE USER FLOWS
+
+**Flow 1 — Voice-Only Expense:**
+1. Employee opens PWA (works offline)
+2. Enters 4-digit PIN → gets JWT session
+3. Holds "Record" button → speaks expense in Egyptian Arabic (e.g., "اشتريت مية و سناكس من كارفور بـ ٣٥٠ جنيه لحفلة الشركة")
+4. Audio saved locally to IndexedDB via Dexie.js with a device-generated UUID
+5. When online: audio uploaded → backend normalizes format via ffmpeg → sent to OpenAI gpt-4o-mini-transcribe → Arabic text extracted
+6. Text sent to GPT-4o-mini with dynamically injected corrections/glossary → structured JSON returned
+7. Employee sees editable form pre-filled with AI output → corrects any errors → hits "Confirm & Sync"
+8. Diff engine detects corrections → saves to corrections + glossary tables → data synced to PostgreSQL with UUID dedup
+9. Next extraction call includes these corrections as few-shot examples — AI improves over time
+
+**Flow 2 — Snap & Speak:**
+Same as above, but employee first takes a photo of the receipt (compressed client-side to <500KB JPEG), then records audio. Both are stored and synced together.
+
+### STRICT TECH STACK (enforce exact versions)
+
+**Frontend:**
+- React 18+ (functional components, hooks only — NO class components)
+- Vite 6.x+ with vite-plugin-pwa v1.0+ (NOT Next.js, NOT CRA)
+- Tailwind CSS 3.x+ with RTL plugin for Arabic
+- Dexie.js v4.x with dexie-react-hooks (useLiveQuery)
+- TypeScript throughout, strict mode
+
+**Backend:**
+- Python 3.12+
+- FastAPI 0.130+ with async endpoints
+- Pydantic V2 ONLY (`from pydantic import BaseModel, Field, ConfigDict`) — V1 banned
+- SQLAlchemy 2.0+ with DeclarativeBase, Mapped[], mapped_column() — no legacy Column()
+- PostgreSQL 16 with psycopg 3 async driver
+- bcrypt for PIN hashing, python-jose for JWT
+
+**AI APIs (OpenAI):**
+- Speech-to-Text: gpt-4o-mini-transcribe via /v1/audio/transcriptions (NOT whisper-1)
+- JSON Extraction: GPT-4o-mini via /v1/chat/completions with dynamic prompt injection
+- OpenAI Python SDK v1.0.0+ (`client = OpenAI()`)
+
+**Infrastructure:**
+- Docker Compose: node:20-alpine, python:3.12-slim, postgres:16-alpine, ffmpeg in backend container, Nginx Proxy Manager
+- Deployed on Hostinger VPS (Ubuntu)
+
+### COMPLETE DATABASE SCHEMA (4 tables)
+
+```python
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy import String, Integer, Numeric, DateTime, ForeignKey, Text, JSON
+from datetime import datetime, timezone
+from decimal import Decimal
+
+class Base(DeclarativeBase):
+    pass
+
+class Employee(Base):
+    __tablename__ = "employees"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    pin_hash: Mapped[str] = mapped_column(String(255), nullable=False)  # bcrypt
+    name: Mapped[str] = mapped_column(String(100), nullable=False)
+    is_active: Mapped[bool] = mapped_column(default=True)
+
+class Expense(Base):
+    __tablename__ = "expenses"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    device_uuid: Mapped[str] = mapped_column(String(36), unique=True, index=True)
+    employee_id: Mapped[int] = mapped_column(ForeignKey("employees.id"))
+    amount: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
+    currency: Mapped[str] = mapped_column(String(10), default="EGP")
+    vendor: Mapped[str] = mapped_column(String(255))
+    category: Mapped[str] = mapped_column(String(100))
+    project: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    audio_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    image_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    transcription_raw: Mapped[str | None] = mapped_column(Text, nullable=True)
+    status: Mapped[str] = mapped_column(String(50), default="pending_erp_sync")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+class Correction(Base):
+    __tablename__ = "corrections"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    expense_device_uuid: Mapped[str] = mapped_column(String(36), ForeignKey("expenses.device_uuid"))
+    field_name: Mapped[str] = mapped_column(String(50))  # "vendor"|"category"|"project"|"amount"
+    ai_value: Mapped[str] = mapped_column(String(500))
+    corrected_value: Mapped[str] = mapped_column(String(500))
+    transcription_context: Mapped[str | None] = mapped_column(Text, nullable=True)
+    employee_id: Mapped[int] = mapped_column(ForeignKey("employees.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+class EntityGlossary(Base):
+    __tablename__ = "entity_glossary"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    field_name: Mapped[str] = mapped_column(String(50))
+    canonical_value: Mapped[str] = mapped_column(String(500))
+    aliases: Mapped[dict] = mapped_column(JSON, default=list)
+    usage_count: Mapped[int] = mapped_column(Integer, default=1)
+    last_used_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    is_active: Mapped[bool] = mapped_column(default=True)
+```
+
+### DEXIE.JS OFFLINE SCHEMA (mirrors PostgreSQL)
+
+```typescript
+// src/db/index.ts
+import Dexie, { type EntityTable } from 'dexie';
+
+interface LocalExpense {
+  device_uuid: string;
+  employee_id: number;
+  amount: number;
+  currency: string;
+  vendor: string;
+  category: string;
+  project?: string;
+  notes?: string;
+  audio_blob?: Blob;
+  image_blob?: Blob;
+  audio_mime_type: string;
+  transcription_raw?: string;
+  ai_output?: ExtractedExpense;
+  status: 'draft' | 'pending_sync' | 'synced' | 'error';
+  created_at: string;
+}
+
+interface LocalCorrection {
+  id?: number;
+  expense_device_uuid: string;
+  field_name: 'vendor' | 'category' | 'project' | 'amount';
+  ai_value: string;
+  corrected_value: string;
+  transcription_context?: string;
+  synced: boolean;
+  created_at: string;
+}
+
+interface LocalGlossaryEntry {
+  id?: number;
+  field_name: string;
+  canonical_value: string;
+  aliases: string[];
+  usage_count: number;
+  last_used_at: string;
+}
+
+interface ExtractedExpense {
+  amount: number;
+  vendor: string;
+  category: string;
+  project?: string;
+  notes?: string;
+}
+
+const db = new Dexie('PillarsVoiceOps') as Dexie & {
+  expenses: EntityTable<LocalExpense, 'device_uuid'>;
+  corrections: EntityTable<LocalCorrection, 'id'>;
+  entityGlossary: EntityTable<LocalGlossaryEntry, 'id'>;
+};
+
+db.version(1).stores({
+  expenses: '&device_uuid, status, employee_id, created_at',
+  corrections: '++id, expense_device_uuid, field_name, synced',
+  entityGlossary: '++id, field_name, canonical_value, usage_count'
+});
+
+export { db };
+export type { LocalExpense, LocalCorrection, LocalGlossaryEntry, ExtractedExpense };
+```
+
+### CRITICAL ARCHITECTURAL REQUIREMENTS
+
+**1. Audio Format Normalization (MANDATORY):**
+Safari/iOS produces audio/mp4 (AAC), Chrome produces audio/webm (Opus), Firefox produces audio/ogg (Opus). Frontend MUST detect supported MIME type using MediaRecorder.isTypeSupported() and record in best available format. Backend MUST normalize ALL uploads through ffmpeg (to 16kHz mono WAV) before sending to OpenAI. This prevents the known Safari/OpenAI truncation bug.
+
+**2. Offline-First with Foreground Sync:**
+- All data captured offline to Dexie.js with device-generated UUIDs
+- Sync triggered by: (a) polling /health every 30s in foreground, (b) on app focus/resume, (c) manual "Sync Now" button
+- Do NOT use navigator.onLine — always ping actual server
+- iOS does NOT support Background Sync API. All sync foreground-only. Show UI indicator for pending/synced count.
+- Idempotent: server uses device_uuid unique constraint. Re-uploads return 200, not 409.
+
+**3. PIN Authentication Security:**
+- 4-digit PIN with bcrypt hashing (NOT SHA-256)
+- Rate-limit: 5 failed attempts per IP per 15-minute window → lockout
+- JWT with 8-hour expiry in httpOnly cookie or secure localStorage
+- All API endpoints require valid JWT
+
+**4. Arabic Language Support:**
+- UI labels in Arabic (RTL layout via Tailwind RTL plugin)
+- Amount field accepts Arabic-Indic numerals (٠١٢٣٤٥٦٧٨٩) → converts to Western before storage
+- Transcription: language="ar" + system prompt hint for Egyptian Arabic
+
+**5. Review UX — Human-in-the-Loop:**
+- AI output NEVER auto-committed. Always editable form fields.
+- Fields: Amount (number), Vendor (text + autocomplete from glossary), Category (dropdown + Other), Project (dropdown from glossary), Notes (textarea)
+- Show raw transcription above form for cross-reference
+- "Confirm & Sync" enabled only when required fields filled
+- On confirm: diff engine runs captureCorrections() → corrections + glossary updated
+
+### CORRECTION FEEDBACK LOOP (Self-Learning AI)
+
+**Three layers of learning:**
+1. **Correction pairs:** "AI said X, user corrected to Y" stored in corrections table
+2. **Entity glossary:** Canonical names auto-built from correction frequency (e.g., "كارفور" → "Carrefour Maadi")
+3. **Prompt injection:** Top corrections + glossary injected into GPT-4o-mini system prompt as KNOWN ENTITIES and PAST CORRECTIONS sections
+
+**Diff Engine (frontend — runs on Confirm):**
+- Compare each tracked field (vendor, category, project, amount) between AI output and user final values
+- Only changed fields generate Correction records to Dexie.js
+- Amount: only record if difference > 5%
+- Each correction updates the local entityGlossary (adds alias, increments usage_count)
+
+**Dynamic Prompt Injection (backend — runs before every extraction):**
+- Fetch top 10 corrections by frequency (deduplicated)
+- Fetch active glossary entries (top 30 by usage_count)
+- Inject as `KNOWN ENTITIES:` and `PAST CORRECTIONS:` sections in system prompt
+- Cap at 1,500 tokens total; truncate lowest-frequency first
+
+**Base System Prompt for GPT-4o-mini:**
+```
+You are an expense data extractor for Pillars, an event management company in Egypt.
+Extract structured data from Egyptian Arabic speech transcriptions.
+
+Return ONLY valid JSON: {amount, vendor, category, project, notes}
+- amount: number in EGP (convert Arabic numerals)
+- vendor: string (use canonical name from KNOWN ENTITIES if available)
+- category: one of: Food & Beverage, Transport, Supplies, Venue, Equipment, Printing, Staff, Other
+- project: string or null
+- notes: string or null
+
+IMPORTANT: Use canonical values from KNOWN ENTITIES, not your own translation.
+IMPORTANT: Apply patterns from PAST CORRECTIONS to similar inputs.
+```
+
+**Guardrails:**
+- Conflicting corrections from different employees: rank by frequency, most common wins
+- Monthly cleanup: archive corrections older than 6 months with usage_count < 3
+- Corrections sync to PostgreSQL alongside expenses during normal sync cycle
+- Local glossary available offline for autocomplete suggestions
+
+### MODULE EXECUTION ORDER
+
+1. Project Scaffolding — Vite + React + TypeScript + Tailwind + PWA plugin + Dexie.js db file
+2. PIN Auth Module — Login screen + FastAPI JWT endpoint + bcrypt + rate limiter
+3. Voice Recorder Component — MediaRecorder + MIME detection + hold-to-record + blob storage
+4. Camera Capture Component — Receipt photo + client-side JPEG compression
+5. Dexie.js Offline Store — All 3 tables + UUID gen + useLiveQuery hooks + TypeScript interfaces
+6. Backend API + Database — FastAPI + all 4 SQLAlchemy models + Docker + PostgreSQL + Alembic
+7. Audio Normalization — ffmpeg in backend container for format conversion
+8. AI Transcription + Extraction — gpt-4o-mini-transcribe + GPT-4o-mini with build_extraction_prompt()
+9. Review & Edit UX — Editable form + glossary autocomplete + captureCorrections() diff engine
+10. Sync Engine — Idempotent expense upload + correction sync + glossary sync + /health polling + iOS fallback
+11. Deployment — Docker Compose on VPS + Nginx Proxy Manager + SSL + env vars
+
+### NON-FUNCTIONAL REQUIREMENTS
+
+- PWA must score 90+ on Lighthouse PWA audit
+- First load < 3 seconds on 3G connection
+- Offline mode works in airplane mode
+- Audio recording works on: Chrome (Android), Safari (iOS 16.4+), Chrome (Desktop)
+- Non-AI API responses < 500ms
+- AI processing (transcription + extraction) < 10 seconds end-to-end
+- Corrections improve extraction accuracy measurably within 2 weeks
+
+### OUT OF SCOPE (v1.0)
+- Multi-language UI (Arabic only)
+- ERP auto-sync (status="pending_erp_sync" for manual export)
+- Role-based access control (all employees same permissions)
+- Receipt OCR (image stored for reference only)
+- Push notifications
+- Admin UI for glossary management (auto-builds from corrections; manual editing is v2)
+
+---
+
+Generate the full project constitution now, including: system architecture diagram description, API endpoint specifications (RESTful with Pydantic V2 request/response models), Dexie.js local schema, React component tree, correction feedback loop specification (diff engine, glossary builder, prompt injection with full code), error handling strategy, security model, deployment checklist, and acceptance criteria for each module.
