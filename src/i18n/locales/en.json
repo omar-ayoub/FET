@@ -1,0 +1,19 @@
+{
+  "common": {
+    "appName": "Pillars Voice Ops",
+    "loading": "Loading...",
+    "error": "An error occurred",
+    "retry": "Retry"
+  },
+  "nav": {
+    "home": "Home",
+    "expenses": "Expenses",
+    "record": "Record",
+    "settings": "Settings"
+  },
+  "lang": {
+    "switchTo": "العربية",
+    "currentLanguage": "English",
+    "label": "Language"
+  }
+}

@@ -20,7 +20,7 @@ export default defineConfig({
         description: 'Voice-powered expense capture for field operations',
         display: 'standalone',
         orientation: 'any',
-        dir: 'auto',
+        dir: 'rtl',
         lang: 'ar',
         start_url: '/',
         scope: '/',
@@ -51,11 +51,5 @@ export default defineConfig({
         enabled: true
       }
     })
-  ],
-  test: {
-    globals: true,
-    environment: 'jsdom',
-    setupFiles: './tests/setup.ts',
-    include: ['tests/unit/**/*.test.ts', 'tests/unit/**/*.test.tsx', 'tests/integration/**/*.test.ts', 'tests/integration/**/*.test.tsx']
-  }
+  ]
 })
