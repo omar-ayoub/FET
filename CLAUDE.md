@@ -1,16 +1,30 @@
-# Pillars Voice Ops — Claude Code Context
+﻿# Pillars Voice Ops — Claude Code Context
 
 ## Project Overview
 
-Pillars Voice Ops is a bilingual (Arabic/English) Progressive Web App for field expense capture via voice input. This is Module 1 of 11: the frontend PWA shell and i18n scaffold.
+Pillars Voice Ops is a bilingual (Arabic/English) Progressive Web App for field expense capture via voice input.
+
+- **Module 1**: Frontend PWA shell and i18n scaffold (completed)
+- **Module 2**: Backend foundation with PostgreSQL 16 and database schema (completed)
 
 ## Tech Stack (Constitutional — Do Not Substitute)
 
+### Frontend (Module 1)
 - **Frontend**: React 18+ (functional components, hooks only — NO class components), Vite 6.x+, TypeScript strict mode
 - **PWA**: vite-plugin-pwa v1.0+ with Workbox generateSW strategy
 - **Styling**: Tailwind CSS 4.x via `@tailwindcss/vite` plugin — CSS-first config with `@theme` block, built-in logical properties (ps-*, pe-*, ms-*, me-*) — no RTL plugin, no PostCSS config needed
 - **i18n**: react-i18next + i18next with `ar-u-nu-latn` locale for Western numeral enforcement
 - **Testing**: Vitest (unit), Playwright (E2E/offline), playwright-lighthouse (PWA audit)
+
+### Backend (Module 2)
+- **Backend**: FastAPI 0.130+ (async endpoints, lifespan context manager)
+- **Database**: PostgreSQL 16 with psycopg 3 async driver (postgresql+psycopg://)
+- **ORM**: SQLAlchemy 2.0+ with DeclarativeBase, Mapped[], mapped_column() — NO legacy Column() syntax
+- **Migrations**: Alembic with async support
+- **Config**: Pydantic V2 with pydantic-settings (BaseSettings, SettingsConfigDict)
+- **Logging**: structlog for structured JSON logs
+- **Container**: Docker Compose (python:3.12-slim + postgres:16-alpine)
+- **Testing**: pytest + pytest-asyncio + httpx + testcontainers
 
 ## Key Rules
 
@@ -25,17 +39,37 @@ Pillars Voice Ops is a bilingual (Arabic/English) Progressive Web App for field 
 - Service worker uses `registerType: 'autoUpdate'` — no user prompt for updates
 - Self-host all fonts (no CDN) for offline support
 - Precache budget: < 2MB total
+
+### Backend Rules (Module 2)
+- All models use SQLAlchemy 2.0+ DeclarativeBase with `Mapped[]`/`mapped_column()` — NO legacy `Column()` syntax
+- All Pydantic models use V2 syntax (`BaseModel`, `Field`, `ConfigDict`) — NO V1 syntax
+- PostgreSQL connection string format: `postgresql+psycopg://` (psycopg 3, NOT asyncpg)
+- Layered architecture: routers → services → repositories (strict import boundaries)
+- Routers MAY import services and Pydantic schemas
+- Services MAY import repositories and domain models
+- Repositories MAY import models and database session
+- NO reverse imports: a repository must never import a router
 <!-- speckit:auto-end -->
 
 ## Architecture
 
-- **Module 1 (current)**: Frontend-only, no backend, no database
+### Module 1: Frontend PWA Shell
+- **Frontend-only**, no backend, no database
 - **Storage**: localStorage only (`pillars-lang` key)
 - **Layout**: Three-slot BaseLayout — Header (56px) + Main (scrollable) + BottomNav (64px)
 - **Routes**: `/` (Home), `/expenses` (placeholder), `/record` (placeholder), `/settings` (placeholder)
 
+### Module 2: Backend Foundation & Database
+- **Web app with backend**: `backend/` at repository root alongside existing `src/` (frontend)
+- **Docker Compose** files at repo root
+- **Layered architecture**: routers → services → repositories (strict import boundaries)
+- **4 tables**: employees, expenses, corrections, entity_glossary
+- **Health endpoint**: GET /health returns structured status (healthy/degraded/unhealthy)
+- **Database network isolation**: Internal-only network for PostgreSQL container
+
 ## Design Documents
 
+### Module 1 (Frontend)
 - `specs/001-frontend-pwa-shell/spec.md` — Feature specification
 - `specs/001-frontend-pwa-shell/plan.md` — Implementation plan
 - `specs/001-frontend-pwa-shell/research.md` — Technology decisions
@@ -43,4 +77,70 @@ Pillars Voice Ops is a bilingual (Arabic/English) Progressive Web App for field 
 - `specs/001-frontend-pwa-shell/contracts/i18n-namespace.md` — i18n key contract
 - `specs/001-frontend-pwa-shell/contracts/layout-slots.md` — Layout slot contract
 - `specs/001-frontend-pwa-shell/quickstart.md` — Developer setup guide
+
+### Module 2 (Backend)
+- `specs/002-backend-foundation-db/spec.md` — Feature specification
+- `specs/002-backend-foundation-db/plan.md` — Implementation plan
+- `specs/002-backend-foundation-db/research.md` — Technology decisions
+- `specs/002-backend-foundation-db/data-model.md` — Database schema (4 tables)
+- `specs/002-backend-foundation-db/contracts/health-endpoint.md` — Health endpoint API contract
+- `specs/002-backend-foundation-db/contracts/project-structure.md` — Layered architecture contract
+- `specs/002-backend-foundation-db/quickstart.md` — Backend setup guide
 - `.specify/memory/constitution.md` — Project constitution (v1.1.0)
+
+## Backend Commands (Module 2)
+
+### Docker Compose
+```bash
+docker compose up -d          # Start services
+docker compose down             # Stop containers (keep data)
+docker compose down -v           # Stop containers and delete database volume
+docker compose logs -f api       # Follow API logs
+docker compose exec api pytest   # Run tests in container
+```
+
+### Alembic Migrations
+```bash
+docker compose exec api alembic upgrade head     # Apply migrations
+docker compose exec api alembic downgrade -1      # Rollback one migration
+docker compose exec api alembic revision --autogenerate -m "description"  # Create new migration
+docker compose exec api alembic history              # View migration history
+```
+
+### Testing
+```bash
+docker compose exec api pytest              # All tests
+docker compose exec api pytest tests/unit/    # Unit tests only
+docker compose exec api pytest tests/integration/  # Integration tests (requires DB)
+pytest -v                               # Verbose output
+```
+
+### Local Development (Without Docker)
+```bash
+cd backend
+python -m venv .venv
+.venv\Scripts\activate          # Windows
+source .venv/bin/activate       # Linux/macOS
+pip install -r requirements.txt
+pip install -r requirements-dev.txt
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+## Environment Variables (Module 2)
+
+| Variable | Required | Default | Description |
+|----------|-----------|----------|-------------|
+| `PILLARS_DATABASE_URL` | YES | — | PostgreSQL connection string (`postgresql+psycopg://user:pass@host:port/db`) |
+| `PILLARS_SECRET_KEY` | YES | — | Application secret key (used in future modules for JWT) |
+| `PILLARS_DB_POOL_SIZE` | NO | `5` | Minimum database connection pool size |
+| `PILLARS_DB_MAX_OVERFLOW` | NO | `15` | Maximum additional connections above pool size |
+| `PILLARS_LOG_LEVEL` | NO | `INFO` | Logging level (DEBUG, INFO, WARNING, ERROR) |
+| `PILLARS_APP_VERSION` | NO | `0.1.0` | Application version (shown in health endpoint) |
+| `PILLARS_ENVIRONMENT` | NO | `development` | Environment name (development, staging, production) |
+
+### PostgreSQL Container Variables
+| Variable | Required | Default | Description |
+|----------|-----------|----------|-------------|
+| `POSTGRES_DB` | YES | `pillars_dev` | Database name |
+| `POSTGRES_USER` | YES | `pillars` | Database username |
+| `POSTGRES_PASSWORD` | YES | `dev_password` | Database password |

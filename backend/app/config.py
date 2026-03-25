@@ -1,0 +1,40 @@
+from pydantic import field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_prefix="PILLARS_",
+        case_sensitive=False,
+        extra="ignore",
+    )
+
+    database_url: str
+    secret_key: str
+    db_pool_size: int = 5
+    db_max_overflow: int = 15
+    log_level: str = "INFO"
+    app_version: str = "0.1.0"
+    environment: str = "development"
+
+    @field_validator("db_pool_size")
+    @classmethod
+    def validate_pool_size(cls, v: int) -> int:
+        if v <= 0:
+            raise ValueError("DB_POOL_SIZE must be greater than 0")
+        return v
+
+    @field_validator("db_max_overflow")
+    @classmethod
+    def validate_max_overflow(cls, v: int) -> int:
+        if v < 0:
+            raise ValueError("DB_MAX_OVERFLOW must be non-negative")
+        return v
+
+    @property
+    def is_production(self) -> bool:
+        return self.environment.lower() == "production"
+
+
+settings = Settings()

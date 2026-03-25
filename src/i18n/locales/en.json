@@ -3,7 +3,9 @@
     "appName": "Pillars Voice Ops",
     "loading": "Loading...",
     "error": "An error occurred",
-    "retry": "Retry"
+    "retry": "Retry",
+    "shellLoaded": "App shell loaded successfully",
+    "comingSoon": "Coming soon"
   },
   "nav": {
     "home": "Home",
