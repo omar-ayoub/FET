@@ -1,4 +1,4 @@
-﻿# Pillars Voice Ops — Claude Code Context
+# Pillars Voice Ops — Claude Code Context
 
 ## Project Overview
 

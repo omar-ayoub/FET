@@ -27,5 +27,23 @@
     "rate_limited": "Too many attempts. Try again in {{minutes}} minutes.",
     "network_error": "Cannot connect to server",
     "session_expired": "Session expired. Please log in again."
+  },
+  "recorder": {
+    "hold_to_record": "Hold to record",
+    "recording": "Recording...",
+    "release_to_stop": "Release to stop",
+    "play": "Play",
+    "pause": "Pause",
+    "re_record": "Re-record",
+    "duration_format": "{{minutes}}:{{seconds}}",
+    "max_duration_reached": "Maximum recording length reached",
+    "interrupted": "Recording was interrupted. Please try again.",
+    "error": {
+      "permission_denied": "Microphone access is required. Please enable it in your device settings.",
+      "no_microphone": "No microphone found on this device.",
+      "mic_in_use": "Microphone is in use by another app.",
+      "unsupported": "Your browser does not support voice recording. Please update your browser.",
+      "storage_full": "Device storage is full. Please free some space."
+    }
   }
 }

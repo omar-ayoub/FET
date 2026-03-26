@@ -9,7 +9,7 @@ export function useExpenses(options?: {
 }) {
   const data = useLiveQuery(
     async () => {
-      let collection = db.expenses.orderBy('created_at').reverse();
+      const collection = db.expenses.orderBy('created_at').reverse();
 
       if (options?.status && options?.employeeId !== undefined) {
         const byStatus = await db.expenses.where('status').equals(options.status).toArray();

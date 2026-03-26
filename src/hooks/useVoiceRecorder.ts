@@ -1,0 +1,338 @@
+import { useState, useRef, useCallback, useEffect } from 'react';
+import { detectBestMimeType } from '../utils/mimeDetection';
+import { updateExpense } from '../db/expenses';
+
+interface UseVoiceRecorderOptions {
+  expenseDeviceUuid: string;
+}
+
+type RecordingState = 'idle' | 'recording' | 'review';
+type PermissionState = 'prompt' | 'granted' | 'denied';
+
+interface UseVoiceRecorderReturn {
+  state: RecordingState;
+  permission: PermissionState;
+  duration: number;
+  error: string | null;
+  audioBlob: Blob | null;
+  audioMimeType: string | null;
+  isPlaying: boolean;
+  playbackProgress: number;
+  requestPermission: () => Promise<void>;
+  startRecording: () => Promise<void>;
+  stopRecording: () => void;
+  reRecord: () => void;
+  togglePlayback: () => void;
+  onPointerDown: (e: React.PointerEvent) => void;
+  onPointerUp: () => void;
+  onPointerCancel: () => void;
+}
+
+export function useVoiceRecorder({
+  expenseDeviceUuid,
+}: UseVoiceRecorderOptions): UseVoiceRecorderReturn {
+  const [state, setState] = useState<RecordingState>('idle');
+  const [permission, setPermission] = useState<PermissionState>('prompt');
+  const [duration, setDuration] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
+  const [audioMimeType, setAudioMimeType] = useState<string | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [playbackProgress, setPlaybackProgress] = useState(0);
+
+  const mediaStreamRef = useRef<MediaStream | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const mimeTypeRef = useRef<string>('');
+  const chunksRef = useRef<Blob[]>([]);
+  const holdTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const durationTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const recordingStartTimeRef = useRef<number>(0);
+  const pointerIdRef = useRef<number | null>(null);
+
+  const requestPermission = useCallback(async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaStreamRef.current = stream;
+      setPermission('granted');
+      setError(null);
+    } catch (err: unknown) {
+      if (err instanceof Error && err.name === 'NotAllowedError') {
+        setPermission('denied');
+        setError('recorder.error.permission_denied');
+      } else if (err instanceof Error && err.name === 'NotFoundError') {
+        setError('recorder.error.no_microphone');
+      } else if (err instanceof Error && (err.name === 'NotReadableError' || err.name === 'AbortError')) {
+        setError('recorder.error.mic_in_use');
+      } else {
+        setError('recorder.error.unsupported');
+      }
+    }
+  }, []);
+
+  const startRecording = useCallback(async () => {
+    if (!mediaStreamRef.current) {
+      await requestPermission();
+      if (!mediaStreamRef.current) return;
+    }
+
+    const mimeType = mimeTypeRef.current || detectBestMimeType();
+    mimeTypeRef.current = mimeType;
+    chunksRef.current = [];
+
+    try {
+      const recorder = new MediaRecorder(mediaStreamRef.current, { mimeType });
+      mediaRecorderRef.current = recorder;
+
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) {
+          chunksRef.current.push(e.data);
+        }
+      };
+
+      recorder.onstop = () => {
+        const blob = new Blob(chunksRef.current, {
+          type: mimeType || 'audio/webm',
+        });
+        const finalMimeType = mimeType || blob.type || 'audio/mp4';
+
+        const recordingDuration = Date.now() - recordingStartTimeRef.current;
+        if (recordingDuration >= 1000) {
+          setAudioBlob(blob);
+          setAudioMimeType(finalMimeType);
+
+          (async () => {
+            try {
+              await updateExpense(expenseDeviceUuid, {
+                audio_blob: blob,
+                audio_mime_type: finalMimeType,
+              });
+            } catch (err) {
+              if (err instanceof Error && err.name === 'QuotaExceeded') {
+                setError('recorder.error.storage_full');
+              }
+            }
+          })();
+
+          setState('review');
+        } else {
+          setError('recorder.interrupted');
+          setAudioBlob(null);
+          setAudioMimeType(null);
+          setState('idle');
+        }
+      };
+
+      recorder.onerror = () => {
+        setError('recorder.error.unsupported');
+        setState('idle');
+      };
+
+      recordingStartTimeRef.current = Date.now();
+      recorder.start();
+
+      if ('vibrate' in navigator) {
+        navigator.vibrate(50);
+      }
+
+      durationTimerRef.current = setInterval(() => {
+        const elapsed = Math.floor((Date.now() - recordingStartTimeRef.current) / 1000);
+        setDuration(elapsed);
+
+        if (elapsed >= 300) {
+          stopRecording();
+          setError('recorder.max_duration_reached');
+        }
+      }, 1000);
+
+      setDuration(0);
+      setError(null);
+      setState('recording');
+    } catch {
+      setError('recorder.error.unsupported');
+      setState('idle');
+    }
+  }, [expenseDeviceUuid, requestPermission]);
+
+  const stopRecording = useCallback(() => {
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      mediaRecorderRef.current.stop();
+
+      if ('vibrate' in navigator) {
+        navigator.vibrate([50, 50, 50]);
+      }
+    }
+
+    if (durationTimerRef.current) {
+      clearInterval(durationTimerRef.current);
+      durationTimerRef.current = null;
+    }
+  }, []);
+
+  const reRecord = useCallback(async () => {
+    (async () => {
+      try {
+        await updateExpense(expenseDeviceUuid, {
+          audio_blob: null,
+          audio_mime_type: null,
+        });
+      } catch (err) {
+        if (err instanceof Error && err.name === 'QuotaExceeded') {
+          setError('recorder.error.storage_full');
+          return;
+        }
+      }
+    })();
+
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+
+    setAudioBlob(null);
+    setAudioMimeType(null);
+    setDuration(0);
+    setPlaybackProgress(0);
+    setIsPlaying(false);
+    setError(null);
+    setState('idle');
+  }, [expenseDeviceUuid]);
+
+  const togglePlayback = useCallback(() => {
+    if (!audioBlob) return;
+
+    if (!audioRef.current) {
+      const audio = new Audio(URL.createObjectURL(audioBlob));
+      audioRef.current = audio;
+
+      audio.ontimeupdate = () => {
+        setPlaybackProgress(audio.currentTime / audio.duration);
+      };
+
+      audio.onended = () => {
+        setIsPlaying(false);
+        setPlaybackProgress(0);
+      };
+    }
+
+    if (isPlaying) {
+      audioRef.current.pause();
+      setIsPlaying(false);
+    } else {
+      audioRef.current.play();
+      setIsPlaying(true);
+    }
+  }, [audioBlob, isPlaying]);
+
+  const onPointerDown = useCallback((e: React.PointerEvent) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    pointerIdRef.current = e.pointerId;
+
+    holdTimerRef.current = setTimeout(() => {
+      startRecording();
+    }, 300);
+  }, [startRecording]);
+
+  const onPointerUp = useCallback(() => {
+    pointerIdRef.current = null;
+
+    if (holdTimerRef.current) {
+      clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+
+    if (state === 'recording') {
+      stopRecording();
+    }
+  }, [state, stopRecording]);
+
+  const onPointerCancel = useCallback(() => {
+    pointerIdRef.current = null;
+
+    if (holdTimerRef.current) {
+      clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+
+    if (state === 'recording') {
+      stopRecording();
+    }
+  }, [state, stopRecording]);
+
+  // One-time setup: MIME detection and permission check
+  useEffect(() => {
+    mimeTypeRef.current = detectBestMimeType();
+
+    const checkPermission = async () => {
+      try {
+        const result = await navigator.permissions.query({ name: 'microphone' as PermissionName });
+        setPermission(result.state as PermissionState);
+      } catch {
+        setPermission('prompt');
+      }
+    };
+
+    checkPermission();
+  }, []);
+
+  // Event listeners that depend on recording state
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.hidden && state === 'recording') {
+        stopRecording();
+      }
+    };
+
+    const handlePageHide = () => {
+      if (state === 'recording') {
+        stopRecording();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('pagehide', handlePageHide);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('pagehide', handlePageHide);
+    };
+  }, [state, stopRecording]);
+
+  // Unmount-only cleanup for resources
+  useEffect(() => {
+    return () => {
+      if (mediaStreamRef.current) {
+        mediaStreamRef.current.getTracks().forEach((track) => track.stop());
+      }
+      if (durationTimerRef.current) {
+        clearInterval(durationTimerRef.current);
+      }
+      if (holdTimerRef.current) {
+        clearTimeout(holdTimerRef.current);
+      }
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+    };
+  }, []);
+
+  return {
+    state,
+    permission,
+    duration,
+    error,
+    audioBlob,
+    audioMimeType,
+    isPlaying,
+    playbackProgress,
+    requestPermission,
+    startRecording,
+    stopRecording,
+    reRecord,
+    togglePlayback,
+    onPointerDown,
+    onPointerUp,
+    onPointerCancel,
+  };
+}
