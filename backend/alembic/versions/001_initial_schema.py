@@ -9,7 +9,7 @@ from typing import Sequence, Union
 
 from alembic import op
 import sqlalchemy as sa
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import ENUM as PG_ENUM, JSONB
 
 
 revision: str = '001'
@@ -19,8 +19,8 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
-    expense_status_enum = sa.Enum('pending', 'processing', 'completed', 'failed', name='expense_status_enum')
-    expense_status_enum.create(op.get_bind())
+    op.execute("CREATE TYPE expense_status_enum AS ENUM ('pending', 'processing', 'completed', 'failed')")
+    expense_status_enum = PG_ENUM('pending', 'processing', 'completed', 'failed', name='expense_status_enum', create_type=False)
 
     op.create_table(
         'employees',
@@ -109,5 +109,4 @@ def downgrade() -> None:
     
     op.drop_table('employees')
     
-    expense_status_enum = sa.Enum('pending', 'processing', 'completed', 'failed', name='expense_status_enum')
-    expense_status_enum.drop(op.get_bind())
+    op.execute("DROP TYPE expense_status_enum")

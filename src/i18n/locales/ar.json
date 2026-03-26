@@ -17,5 +17,15 @@
     "switchTo": "English",
     "currentLanguage": "العربية",
     "label": "اللغة"
+  },
+  "auth": {
+    "login_title": "تسجيل الدخول",
+    "enter_pin": "أدخل رقم التعريف",
+    "submit": "إرسال",
+    "clear": "مسح",
+    "invalid_pin": "رقم التعريف غير صحيح",
+    "rate_limited": "محاولات كثيرة. حاول مرة أخرى بعد {{minutes}} دقائق",
+    "network_error": "لا يمكن الاتصال بالخادم",
+    "session_expired": "انتهت الجلسة. يرجى تسجيل الدخول مرة أخرى"
   }
 }

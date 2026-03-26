@@ -6,6 +6,7 @@ Pillars Voice Ops is a bilingual (Arabic/English) Progressive Web App for field 
 
 - **Module 1**: Frontend PWA shell and i18n scaffold (completed)
 - **Module 2**: Backend foundation with PostgreSQL 16 and database schema (completed)
+- **Module 3**: PIN authentication full-stack — 4-digit PIN login, JWT sessions, IP rate limiting (completed)
 
 ## Tech Stack (Constitutional — Do Not Substitute)
 
@@ -87,6 +88,16 @@ Pillars Voice Ops is a bilingual (Arabic/English) Progressive Web App for field 
 - `specs/002-backend-foundation-db/contracts/project-structure.md` — Layered architecture contract
 - `specs/002-backend-foundation-db/quickstart.md` — Backend setup guide
 - `.specify/memory/constitution.md` — Project constitution (v1.1.0)
+
+### Module 3 (PIN Authentication)
+- `specs/003-pin-authentication-full/spec.md` — Feature specification
+- `specs/003-pin-authentication-full/plan.md` — Implementation plan
+- `specs/003-pin-authentication-full/research.md` — Technology decisions
+- `specs/003-pin-authentication-full/data-model.md` — Data entities (rate_limit_attempts table, JWT)
+- `specs/003-pin-authentication-full/contracts/auth-endpoints.md` — Auth API contract (POST /auth/login, GET /auth/verify)
+- `specs/003-pin-authentication-full/contracts/auth-frontend.md` — Frontend auth contract (AuthContext, routes, i18n keys)
+- `specs/003-pin-authentication-full/quickstart.md` — Auth setup guide
+- `specs/003-pin-authentication-full/README.md` — Implementation record
 
 ## Backend Commands (Module 2)
 

@@ -12,6 +12,7 @@ class Settings(BaseSettings):
 
     database_url: str
     secret_key: str
+    jwt_expiry_hours: int = 8
     db_pool_size: int = 5
     db_max_overflow: int = 15
     log_level: str = "INFO"
@@ -30,6 +31,13 @@ class Settings(BaseSettings):
     def validate_max_overflow(cls, v: int) -> int:
         if v < 0:
             raise ValueError("DB_MAX_OVERFLOW must be non-negative")
+        return v
+
+    @field_validator("jwt_expiry_hours")
+    @classmethod
+    def validate_jwt_expiry(cls, v: int) -> int:
+        if v <= 0:
+            raise ValueError("JWT_EXPIRY_HOURS must be greater than 0")
         return v
 
     @property

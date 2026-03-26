@@ -1,0 +1,157 @@
+import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { loginWithPin, verifyToken, type LoginResponse } from '../services/authService';
+
+export interface Employee {
+  id: number;
+  name: string;
+}
+
+export type LoginResult =
+  | { success: true }
+  | { success: false; error: 'invalid_credentials' }
+  | { success: false; error: 'rate_limited'; retryAfter: number }
+  | { success: false; error: 'network_error' };
+
+export interface AuthContextValue {
+  employee: Employee | null;
+  token: string | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  login: (pin: string) => Promise<LoginResult>;
+  logout: () => void;
+}
+
+const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+
+const STORAGE_KEYS = {
+  TOKEN: 'pillars-auth-token',
+  EMPLOYEE: 'pillars-auth-employee',
+  EXPIRY: 'pillars-auth-expiry',
+};
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [employee, setEmployee] = useState<Employee | null>(null);
+  const [token, setToken] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const isAuthenticated = !!employee && !!token;
+
+  const loadAuthFromStorage = useCallback((): { token: string; employee: Employee } | null => {
+    try {
+      const storedToken = localStorage.getItem(STORAGE_KEYS.TOKEN);
+      const storedEmployee = localStorage.getItem(STORAGE_KEYS.EMPLOYEE);
+      const storedExpiry = localStorage.getItem(STORAGE_KEYS.EXPIRY);
+
+      if (storedToken && storedEmployee) {
+        if (storedExpiry) {
+          const expiryDate = new Date(storedExpiry);
+          if (new Date() >= expiryDate) {
+            clearStorage();
+            return null;
+          }
+        }
+        const employeeData = JSON.parse(storedEmployee);
+        setToken(storedToken);
+        setEmployee(employeeData);
+        return { token: storedToken, employee: employeeData };
+      }
+    } catch (error) {
+      console.error('Error loading auth from storage:', error);
+      clearStorage();
+    }
+    return null;
+  }, []);
+
+  const clearStorage = useCallback(() => {
+    localStorage.removeItem(STORAGE_KEYS.TOKEN);
+    localStorage.removeItem(STORAGE_KEYS.EMPLOYEE);
+    localStorage.removeItem(STORAGE_KEYS.EXPIRY);
+    localStorage.removeItem('pillars-auth-return-path');
+    setToken(null);
+    setEmployee(null);
+  }, []);
+
+  const login = useCallback(async (pin: string): Promise<LoginResult> => {
+    try {
+      const response: LoginResponse = await loginWithPin(pin);
+
+      const employeeData = {
+        id: response.employee_id,
+        name: response.employee_name,
+      };
+
+      const expiryDate = new Date(Date.now() + response.expires_in * 1000);
+
+      localStorage.setItem(STORAGE_KEYS.TOKEN, response.access_token);
+      localStorage.setItem(STORAGE_KEYS.EMPLOYEE, JSON.stringify(employeeData));
+      localStorage.setItem(STORAGE_KEYS.EXPIRY, expiryDate.toISOString());
+
+      setToken(response.access_token);
+      setEmployee(employeeData);
+
+      const from = (location.state as any)?.from || localStorage.getItem('pillars-auth-return-path') || '/';
+      navigate(from, { replace: true });
+
+      return { success: true };
+    } catch (error: any) {
+      if (error.detail === 'Invalid credentials') {
+        return { success: false, error: 'invalid_credentials' };
+      } else if (error.detail === 'Too many login attempts' || error.retry_after) {
+        return { success: false, error: 'rate_limited', retryAfter: error.retry_after || 0 };
+      } else {
+        return { success: false, error: 'network_error' };
+      }
+    }
+  }, [navigate, location.state]);
+
+  const logout = useCallback(() => {
+    clearStorage();
+    navigate('/login', { replace: true });
+  }, [clearStorage, navigate]);
+
+  useEffect(() => {
+    const verifyTokenOnMount = async () => {
+      const stored = loadAuthFromStorage();
+
+      if (stored) {
+        try {
+          const result = await verifyToken(stored.token);
+          if (!result.valid) {
+            clearStorage();
+          }
+        } catch (error) {
+          const storedExpiry = localStorage.getItem(STORAGE_KEYS.EXPIRY);
+          if (storedExpiry && new Date() >= new Date(storedExpiry)) {
+            clearStorage();
+          }
+        }
+      }
+
+      setIsLoading(false);
+    };
+
+    verifyTokenOnMount();
+  }, [loadAuthFromStorage, clearStorage]);
+
+  const value: AuthContextValue = {
+    employee,
+    token,
+    isAuthenticated,
+    isLoading,
+    login,
+    logout,
+  };
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth() {
+  const context = useContext(AuthContext);
+  if (context === undefined) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return context;
+}

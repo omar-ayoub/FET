@@ -17,5 +17,15 @@
     "switchTo": "العربية",
     "currentLanguage": "English",
     "label": "Language"
+  },
+  "auth": {
+    "login_title": "Login",
+    "enter_pin": "Enter your PIN",
+    "submit": "Submit",
+    "clear": "Clear",
+    "invalid_pin": "Invalid PIN. Please try again.",
+    "rate_limited": "Too many attempts. Try again in {{minutes}} minutes.",
+    "network_error": "Cannot connect to server",
+    "session_expired": "Session expired. Please log in again."
   }
 }

@@ -43,7 +43,7 @@ def downgrade() -> None:
 1. **Every migration must be reversible** — `downgrade()` must undo everything `upgrade()` does
 2. **One logical change per migration** — don't mix unrelated schema changes
 3. **Data migrations separate from schema migrations** — schema changes and data backfills should be in separate migration files
-4. **No hardcoded database URLs** — migration environment reads from the same config as the application
+4. **No hardcoded database URLs** — migration environment reads from the same config as the application. The `alembic/env.py` sets the URL from `settings.database_url` **only if not already configured**, allowing tests to inject `TEST_DATABASE_URL` without it being overridden.
 5. **Test both directions** — CI must run `upgrade head` then `downgrade base` then `upgrade head` to verify reversibility
 
 ---
@@ -64,15 +64,15 @@ def downgrade() -> None:
 ## Initial Migration (Module 2)
 
 The first migration (`001_initial_schema.py`) creates:
-- Custom ENUM type: `expense_status_enum`
+- Custom ENUM type: `expense_status_enum` — created via `op.execute("CREATE TYPE ...")` **before** `op.create_table`, with `PG_ENUM(..., create_type=False)` used in the column definition to prevent SQLAlchemy from auto-creating it a second time
 - Table: `employees` (6 columns)
-- Table: `expenses` (15 columns + all indexes)
-- Table: `corrections` (8 columns + indexes)
-- Table: `entity_glossary` (7 columns + indexes)
+- Table: `expenses` (15 columns + 6 indexes)
+- Table: `corrections` (8 columns + 2 indexes)
+- Table: `entity_glossary` (7 columns + 2 indexes)
 
 All 4 tables are in a single migration because they form a cohesive initial schema with foreign key dependencies.
 
-**Downgrade**: Drops all 4 tables and the custom ENUM type.
+**Downgrade**: Drops all 4 tables in reverse dependency order, then `DROP TYPE expense_status_enum`.
 
 ---
 

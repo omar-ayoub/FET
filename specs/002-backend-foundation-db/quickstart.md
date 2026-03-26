@@ -66,21 +66,16 @@ docker compose down -v       # Stop containers and delete database volume
 
 ---
 
-## 2. Development Mode
+## 2. Connect to the Database
 
-The `docker-compose.override.yml` (loaded automatically) provides:
-- **Hot reload**: Code changes in `backend/` are reflected immediately (uvicorn `--reload`)
-- **DB port exposure**: PostgreSQL accessible at `localhost:5432` for database tools (DBeaver, pgAdmin, psql)
-- **Volume mounts**: `./backend` mounted into the container
-
-### Connect to database (development only)
+PostgreSQL is exposed on `localhost:5432` for external tools (DBeaver, pgAdmin, psql):
 
 ```
 Host: localhost
 Port: 5432
 Database: pillars_dev
 Username: pillars
-Password: (see .env file)
+Password: dev_password  (see .env file)
 ```
 
 ---
@@ -132,21 +127,37 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 
 ## 4. Running Tests
 
-### With Docker
+### With Docker (Recommended)
+
+Integration tests require a separate `pillars_test` database. Create it once:
 
 ```bash
-docker compose exec api pytest
+docker compose exec db createdb -U pillars pillars_test
 ```
 
-### Locally
+Then run tests:
+
+```bash
+docker compose exec api pytest              # All tests (60 tests)
+docker compose exec api pytest tests/unit/  # Unit tests only
+docker compose exec api pytest tests/integration/  # Integration tests
+docker compose exec api pytest -v           # Verbose output
+```
+
+The `TEST_DATABASE_URL` is automatically set to `postgresql+psycopg://pillars:dev_password@db:5432/pillars_test` in `docker-compose.yml`.
+
+### Locally (Without Docker)
 
 ```bash
 cd backend
+export TEST_DATABASE_URL=postgresql+psycopg://pillars:dev_password@localhost:5432/pillars_test
 pytest                          # All tests
 pytest tests/unit/              # Unit tests only
 pytest tests/integration/       # Integration tests (requires running DB)
 pytest -v                       # Verbose output
 ```
+
+> **Important**: Always point `TEST_DATABASE_URL` at a dedicated test database. The migration tests run `alembic downgrade base` which drops all tables.
 
 ---
 

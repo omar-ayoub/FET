@@ -2,7 +2,7 @@ from decimal import Decimal
 from enum import Enum as PyEnum
 import uuid
 
-from sqlalchemy import Enum, ForeignKey, Index, Integer, Numeric, String, Text, text as sa_text
+from sqlalchemy import Enum, ForeignKey, Index, Integer, Numeric, String, Text, UniqueConstraint, text as sa_text
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -19,6 +19,7 @@ class ExpenseStatus(PyEnum):
 class Expense(Base, TimestampMixin):
     __tablename__ = "expenses"
     __table_args__ = (
+        UniqueConstraint("device_uuid", name="uq_expenses_device_uuid"),
         Index("ix_expenses_employee_id", "employee_id"),
         Index("ix_expenses_status", "status"),
         Index("ix_expenses_created_at", "created_at"),
@@ -28,7 +29,7 @@ class Expense(Base, TimestampMixin):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     device_uuid: Mapped[uuid.UUID] = mapped_column(
-        PG_UUID(as_uuid=True), nullable=False, unique=True
+        PG_UUID(as_uuid=True), nullable=False
     )
     employee_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("employees.id", ondelete="RESTRICT"), nullable=False

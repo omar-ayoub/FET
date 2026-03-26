@@ -9,7 +9,7 @@ import structlog
 from app.config import settings
 from app.database import create_db_engine, get_session_maker, close_db_engine
 from app.logging_config import setup_logging
-from app.routers import health
+from app.routers import auth, health
 from app.services.health import HealthService
 
 logger = structlog.get_logger(__name__)
@@ -101,6 +101,7 @@ def create_app() -> FastAPI:
     )
 
     app.include_router(health.router)
+    app.include_router(auth.router)
 
     return app
 

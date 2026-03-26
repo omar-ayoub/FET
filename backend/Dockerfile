@@ -2,13 +2,17 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+ENV PYTHONPATH=/app
+
+COPY requirements.txt requirements-dev.txt ./
+RUN pip install --no-cache-dir -r requirements.txt -r requirements-dev.txt
 
 COPY app ./app
 COPY alembic ./alembic
 COPY alembic.ini .
 COPY prestart.sh .
+COPY tests ./tests
+COPY pyproject.toml .
 
 RUN chmod +x prestart.sh && \
     useradd -m -u 1000 appuser && \
