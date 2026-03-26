@@ -1,10 +1,19 @@
+import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { BaseLayout } from './components/BaseLayout';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AuthProvider } from './contexts/AuthContext';
 import { LoginPage, HomePage, ExpensesPage, RecordPage, SettingsPage } from './pages';
+import { startAutoPurge } from './db/purge';
 
 function App() {
+  useEffect(() => {
+    if (typeof indexedDB !== 'undefined') {
+      const stopPurge = startAutoPurge();
+      return () => stopPurge();
+    }
+  }, []);
+
   return (
     <BrowserRouter>
       <AuthProvider>

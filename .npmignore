@@ -1,0 +1,70 @@
+# Dependencies
+node_modules/
+
+# Build outputs (keep only dist for published package)
+dev-dist/
+*.tsbuildinfo
+
+# Source and test files (only build artifacts should be published)
+src/
+__tests__/
+tests/
+*.test.ts
+*.test.tsx
+*.spec.ts
+*.spec.tsx
+
+# Configuration files (internal use)
+vitest.config.ts
+vite.config.ts
+tsconfig*.json
+.eslintrc*
+.prettierrc*
+.tailwindrc*
+
+# Documentation (if separate docs repo)
+docs/
+README.md (optional - keep if you want docs in npm)
+
+# CI/CD
+.github/
+.gitlab-ci.yml
+.travis.yml
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Testing artifacts
+coverage/
+test-results/
+playwright-report/
+.nyc_output/
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+
+# Specify (project management)
+.specify/
+specs/
+CLAUDE.md
+
+# Development scripts
+scripts/
+
+# Misc
+*.log
+*.tmp
