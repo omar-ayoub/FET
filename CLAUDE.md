@@ -1,4 +1,4 @@
-# Pillars Voice Ops — Claude Code Context
+﻿# Pillars Voice Ops — Claude Code Context
 
 ## Project Overview
 
@@ -7,6 +7,7 @@ Pillars Voice Ops is a bilingual (Arabic/English) Progressive Web App for field 
 - **Module 1**: Frontend PWA shell and i18n scaffold (completed)
 - **Module 2**: Backend foundation with PostgreSQL 16 and database schema (completed)
 - **Module 3**: PIN authentication full-stack — 4-digit PIN login, JWT sessions, IP rate limiting (completed)
+- **Module 7**: Audio normalization service — ffmpeg integration, 16kHz mono WAV conversion, per-user rate limiting (completed)
 
 ## Tech Stack (Constitutional — Do Not Substitute)
 
@@ -24,7 +25,8 @@ Pillars Voice Ops is a bilingual (Arabic/English) Progressive Web App for field 
 - **Migrations**: Alembic with async support
 - **Config**: Pydantic V2 with pydantic-settings (BaseSettings, SettingsConfigDict)
 - **Logging**: structlog for structured JSON logs
-- **Container**: Docker Compose (python:3.12-slim + postgres:16-alpine)
+- **Audio Processing**: ffmpeg via asyncio.create_subprocess_exec with 30s timeout, slowapi for per-user rate limiting (10 req/min)
+- **Container**: Docker Compose (python:3.12-slim + ffmpeg via apt-get + postgres:16-alpine)
 - **Testing**: pytest + pytest-asyncio + httpx + testcontainers
 
 ## Key Rules
@@ -68,6 +70,13 @@ Pillars Voice Ops is a bilingual (Arabic/English) Progressive Web App for field 
 - **Health endpoint**: GET /health returns structured status (healthy/degraded/unhealthy)
 - **Database network isolation**: Internal-only network for PostgreSQL container
 
+### Module 7: Audio Normalization Service
+- **Audio normalization endpoint**: POST /api/audio/normalize accepts multipart audio uploads, validates via ffmpeg probe, converts to 16kHz mono WAV
+- **Rate limiting**: 10 requests/minute per authenticated user via slowapi (in-memory, no Redis for v1)
+- **Health integration**: GET /health includes ffmpeg availability status and version
+- **Temporary file handling**: tempfile.mkstemp with guaranteed cleanup in finally block
+- **No database persistence**: All audio processing is transient, no new tables added
+
 ## Design Documents
 
 ### Module 1 (Frontend)
@@ -98,6 +107,15 @@ Pillars Voice Ops is a bilingual (Arabic/English) Progressive Web App for field 
 - `specs/003-pin-authentication-full/contracts/auth-frontend.md` — Frontend auth contract (AuthContext, routes, i18n keys)
 - `specs/003-pin-authentication-full/quickstart.md` — Auth setup guide
 - `specs/003-pin-authentication-full/README.md` — Implementation record
+
+### Module 7 (Audio Normalization Service)
+- `specs/007-audio-normalization/spec.md` — Feature specification
+- `specs/007-audio-normalization/plan.md` — Implementation plan
+- `specs/007-audio-normalization/research.md` — Technology decisions
+- `specs/007-audio-normalization/data-model.md` — Data flow and Pydantic schemas
+- `specs/007-audio-normalization/contracts/audio-normalize-endpoint.md` — API contract (POST /api/audio/normalize, GET /health with ffmpeg)
+- `specs/007-audio-normalization/quickstart.md` — Audio normalization setup guide
+- `specs/007-audio-normalization/tasks.md` — Task breakdown
 
 ## Backend Commands (Module 2)
 

@@ -134,26 +134,47 @@ def override_settings():
 
 
 @pytest_asyncio.fixture(scope="function")
-async def async_client(migrated_db) -> AsyncGenerator[httpx.AsyncClient, None]:
+async def async_client(migrated_db, test_session_factory) -> AsyncGenerator[httpx.AsyncClient, None]:
     """
     Create an async HTTP client for testing FastAPI endpoints.
-    
+
     Uses httpx.AsyncClient with ASGITransport to test the FastAPI
     app directly without starting a server. The database is migrated
     before the client is created.
-    
+
+    The app's get_db dependency is overridden to use the test DB so that
+    data seeded in db_session fixtures is visible to endpoint handlers.
+
     Usage:
         async def test_health_endpoint(async_client):
             response = await async_client.get("/health")
             assert response.status_code == 200
     """
+    from app.database import get_db
+
+    async def override_get_db():
+        async with test_session_factory() as session:
+            yield session
+
+    app.dependency_overrides[get_db] = override_get_db
     transport = ASGITransport(app=app)
-    
+
     async with httpx.AsyncClient(
         transport=transport,
         base_url="http://test"
     ) as client:
         yield client
+
+    app.dependency_overrides.clear()
+
+
+@pytest_asyncio.fixture(autouse=True)
+async def reset_rate_limiter():
+    """Reset slowapi in-memory rate limit counters between tests for isolation."""
+    yield
+    from app.dependencies.rate_limit import limiter
+    if hasattr(limiter, "_storage") and hasattr(limiter._storage, "reset"):
+        limiter._storage.reset()
 
 
 @pytest.fixture

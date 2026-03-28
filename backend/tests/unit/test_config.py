@@ -67,11 +67,12 @@ class TestConfigValidation:
             {
                 "PILLARS_DATABASE_URL": "postgresql+psycopg://user:pass@localhost/db",
                 "PILLARS_SECRET_KEY": "test-secret-key",
+                "PILLARS_OPENAI_API_KEY": "sk-test",
             },
             clear=True,
         ):
             settings = Settings()
-            
+
             assert settings.db_pool_size == 5
             assert settings.db_max_overflow == 15
             assert settings.log_level == "INFO"
@@ -171,6 +172,7 @@ class TestConfigValidation:
             {
                 "PILLARS_DATABASE_URL": "postgresql+psycopg://user:pass@localhost/db",
                 "PILLARS_SECRET_KEY": "test-secret-key",
+                "PILLARS_OPENAI_API_KEY": "sk-test",
                 "PILLARS_DB_POOL_SIZE": "10",
                 "PILLARS_DB_MAX_OVERFLOW": "20",
                 "PILLARS_LOG_LEVEL": "DEBUG",
@@ -201,11 +203,12 @@ class TestConfigValidation:
             {
                 "pillars_database_url": "postgresql+psycopg://user:pass@localhost/db",
                 "pillars_secret_key": "test-secret-key",
+                "pillars_openai_api_key": "sk-test",
             },
             clear=True,
         ):
             settings = Settings()
-            
+
             assert settings.database_url == "postgresql+psycopg://user:pass@localhost/db"
             assert settings.secret_key == "test-secret-key"
 
@@ -221,6 +224,7 @@ class TestConfigValidation:
             {
                 "PILLARS_DATABASE_URL": "postgresql+psycopg://user:pass@localhost/db",
                 "PILLARS_SECRET_KEY": "test-secret-key",
+                "PILLARS_OPENAI_API_KEY": "sk-test",
                 "PILLARS_ENVIRONMENT": "production",
             },
             clear=True,
@@ -244,6 +248,7 @@ class TestConfigValidation:
                 {
                     "PILLARS_DATABASE_URL": "postgresql+psycopg://user:pass@localhost/db",
                     "PILLARS_SECRET_KEY": "test-secret-key",
+                    "PILLARS_OPENAI_API_KEY": "sk-test",
                     "PILLARS_ENVIRONMENT": env,
                 },
                 clear=True,
@@ -267,6 +272,7 @@ class TestConfigValidation:
             {
                 "PILLARS_DATABASE_URL": "postgresql+psycopg://user:pass@localhost/db",
                 "PILLARS_SECRET_KEY": "test-secret-key",
+                "PILLARS_OPENAI_API_KEY": "sk-test",
                 "PILLARS_UNKNOWN_VARIABLE": "should-be-ignored",
                 "PILLARS_ANOTHER_UNKNOWN": "also-ignored",
             },

@@ -1,4 +1,12 @@
-export type ExpenseStatus = 'draft' | 'pending_sync' | 'synced' | 'error';
+export type ExpenseStatus = 'draft' | 'pending_sync' | 'synced' | 'error' | 'permanently_failed';
+
+export interface AIExtractionSnapshot {
+  amount: number | null;
+  vendor: string | null;
+  category: string | null;
+  project: string | null;
+  notes: string | null;
+}
 
 export interface ExtractedExpense {
   amount: number | null;
@@ -18,18 +26,26 @@ export interface LocalExpense {
   category: string | null;
   description: string | null;
   expense_date: string | null;
+  project: string | null;
+  notes: string | null;
   audio_blob: Blob | null;
   audio_mime_type: string | null;
   image_blob: Blob | null;
   extracted_data: ExtractedExpense | null;
+  ai_extraction: AIExtractionSnapshot | null;
+  raw_transcription: string | null;
   status: ExpenseStatus;
   synced_at: Date | null;
   created_at: Date;
   updated_at: Date;
+  retry_count: number;
+  backoff_until: Date | null;
+  last_failed_at: Date | null;
+  failure_reason: string | null;
 }
 
 export interface LocalCorrection {
-  id: string;
+  id?: number;
   expense_device_uuid: string;
   field_name: string;
   original_value: string;
@@ -39,11 +55,12 @@ export interface LocalCorrection {
 }
 
 export interface LocalGlossaryEntry {
-  id: string;
+  id?: number;
   field_name: string;
   canonical_value: string;
   aliases: string[];
   usage_count: number;
+  last_used_at: Date | null;
   created_at: Date;
 }
 

@@ -1,15 +1,13 @@
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
+import bcrypt
 from jose import JWTError, jwt
-from passlib.context import CryptContext
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
 from app.models.employee import Employee
 from app.repositories.auth import AuthRepository
-
-pwd_context = CryptContext(schemes=['bcrypt'], deprecated='auto')
 logger = None
 
 
@@ -34,7 +32,7 @@ class AuthService:
         active_employees = await self.repo.find_active_employees()
 
         for employee in active_employees:
-            if pwd_context.verify(pin, employee.pin_hash):
+            if bcrypt.checkpw(pin.encode(), employee.pin_hash.encode()):
                 log = get_logger()
                 log.info(
                     "auth_login_success",

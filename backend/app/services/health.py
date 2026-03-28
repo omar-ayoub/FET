@@ -40,16 +40,21 @@ class HealthService:
 
     async def get_health_status(self) -> dict:
         db_status = await self.check_db()
+        from app.services.audio import NormalizationService
+        ffmpeg_status = await NormalizationService().check_ffmpeg()
 
         app_status: str
-        if db_status == "connected":
+        if db_status == "connected" and ffmpeg_status.status == "available":
             app_status = "healthy"
-        else:
+        elif db_status == "connected" or ffmpeg_status.status == "available":
             app_status = "degraded"
+        else:
+            app_status = "unhealthy"
 
         return {
             "status": app_status,
             "database": db_status,
+            "ffmpeg": ffmpeg_status.model_dump(),
             "version": settings.app_version,
             "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         }

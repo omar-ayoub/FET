@@ -1,31 +1,86 @@
-import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
 import { useVoiceRecorder } from '../hooks/useVoiceRecorder';
+import { useTranscription } from '../hooks/useTranscription';
+import { useHealthPoller } from '../hooks/useHealthPoller';
 import { AudioPlayback } from '../components/AudioPlayback';
+import { AudioLevelIndicator } from '../components/AudioLevelIndicator';
+import { CameraCapture } from '../components/CameraCapture';
 import { createExpense, getExpense } from '../db/expenses';
+import { db } from '../db/database';
+import { logger } from '../services/logger';
 import { isMediaRecorderSupported } from '../utils/mimeDetection';
 
 export function RecordPage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { employee } = useAuth();
   const [searchParams] = useSearchParams();
   const [expenseDeviceUuid, setExpenseDeviceUuid] = useState<string | null>(null);
+  const transcriptionAttemptedRef = useRef(false);
 
   const {
     state,
     permission,
     duration,
     error,
+    audioBlob,
+    audioMimeType,
     isPlaying,
+    audioLevels,
     requestPermission,
-    reRecord,
+    reRecord: baseReRecord,
     togglePlayback,
     onPointerDown,
     onPointerUp,
     onPointerCancel,
   } = useVoiceRecorder({ expenseDeviceUuid: expenseDeviceUuid || '' });
+
+  const { isOnline } = useHealthPoller();
+  const {
+    isProcessing,
+    transcription,
+    error: transcriptionError,
+    triggerProcessing,
+    reset: resetTranscription,
+  } = useTranscription();
+
+  // Auto-trigger transcription when recording finishes and online
+  useEffect(() => {
+    if (state !== 'review' || !audioBlob || !audioMimeType || !expenseDeviceUuid) return;
+    if (transcription || isProcessing || transcriptionAttemptedRef.current) return;
+
+    if (!isOnline) {
+      logger.info('record', 'Offline — transcription deferred until reconnect');
+      return;
+    }
+
+    logger.info('record', 'Auto-triggering transcription', {
+      expenseUuid: expenseDeviceUuid,
+      mimeType: audioMimeType,
+      blobSize: audioBlob.size,
+    });
+    transcriptionAttemptedRef.current = true;
+    triggerProcessing(audioBlob, audioMimeType, expenseDeviceUuid);
+  }, [state, audioBlob, audioMimeType, expenseDeviceUuid, isOnline, transcription, isProcessing, triggerProcessing]);
+
+  // Auto-retry transcription on reconnect
+  useEffect(() => {
+    if (!isOnline || state !== 'review' || !audioBlob || !audioMimeType || !expenseDeviceUuid) return;
+    if (transcription || isProcessing || transcriptionAttemptedRef.current) return;
+
+    logger.info('record', 'Reconnected — retrying transcription');
+    transcriptionAttemptedRef.current = true;
+    triggerProcessing(audioBlob, audioMimeType, expenseDeviceUuid);
+  }, [isOnline]);
+
+  const reRecord = () => {
+    transcriptionAttemptedRef.current = false;
+    resetTranscription();
+    baseReRecord();
+  };
 
   useEffect(() => {
     const loadOrCreateExpense = async () => {
@@ -42,7 +97,17 @@ export function RecordPage() {
           deviceUuid = await createExpense({}, employee.id);
         }
       } else {
-        deviceUuid = await createExpense({}, employee.id);
+        // Reuse existing empty draft or create new one (prevents orphan drafts)
+        const existingDraft = await db.expenses
+          .where('employee_id').equals(employee.id)
+          .filter(e => e.status === 'draft' && !e.audio_blob)
+          .first();
+
+        if (existingDraft) {
+          deviceUuid = existingDraft.device_uuid;
+        } else {
+          deviceUuid = await createExpense({}, employee.id);
+        }
       }
 
       setExpenseDeviceUuid(deviceUuid);
@@ -142,7 +207,10 @@ export function RecordPage() {
               </svg>
             </button>
           </div>
-          <p className="mt-6 text-lg font-semibold text-red-600">
+          <div className="mt-4">
+            <AudioLevelIndicator levels={audioLevels} />
+          </div>
+          <p className="mt-4 text-lg font-semibold text-red-600">
             {formatDuration(duration)}
           </p>
           <p className="mt-2 text-sm text-gray-600">
@@ -161,7 +229,68 @@ export function RecordPage() {
             elapsed={duration}
             onToggle={togglePlayback}
           />
-          <div className="mt-6">
+
+          {/* Transcription loading */}
+          {isProcessing && (
+            <div className="mt-4 w-full max-w-sm">
+              <div className="p-4 rounded-lg bg-gray-50 border border-gray-200">
+                <div className="flex items-center gap-3">
+                  <div className="w-5 h-5 border-2 border-primary-600 border-t-transparent rounded-full animate-spin flex-shrink-0" />
+                  <p className="text-sm text-gray-700">{t('recorder.transcribing')}</p>
+                </div>
+                <div className="mt-3 space-y-2">
+                  <div className="h-3 bg-gray-200 rounded animate-pulse w-full" />
+                  <div className="h-3 bg-gray-200 rounded animate-pulse w-3/4" />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Transcription result */}
+          {transcription && !isProcessing && (
+            <div className="mt-4 w-full max-w-sm">
+              <div className="p-4 rounded-lg bg-green-50 border border-green-200">
+                <div className="flex items-center gap-2 mb-2">
+                  <svg className="w-4 h-4 text-green-600 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                  </svg>
+                  <span className="text-sm font-medium text-green-800">{t('recorder.transcription_label')}</span>
+                </div>
+                <p className="text-sm text-gray-700 whitespace-pre-wrap text-start">{transcription}</p>
+              </div>
+            </div>
+          )}
+
+          {/* Transcription error */}
+          {transcriptionError && !isProcessing && (
+            <div className="mt-4 w-full max-w-sm">
+              <div className="p-3 rounded-lg bg-yellow-50 border border-yellow-200">
+                <p className="text-sm font-medium text-yellow-800">{t('recorder.transcription_failed')}</p>
+                <p className="text-xs text-yellow-700 mt-1">{transcriptionError}</p>
+              </div>
+            </div>
+          )}
+
+          {/* Offline notice */}
+          {!isOnline && !transcription && !isProcessing && (
+            <div className="mt-4 w-full max-w-sm">
+              <div className="p-3 rounded-lg bg-yellow-50 border border-yellow-200 text-center">
+                <p className="text-sm text-yellow-800">{t('recorder.offline_transcription_notice')}</p>
+              </div>
+            </div>
+          )}
+
+          <div className="mt-6 flex flex-col gap-3">
+            {expenseDeviceUuid && (
+              <button
+                type="button"
+                onClick={() => navigate(`/review?expense=${expenseDeviceUuid}`)}
+                className="px-6 py-3 bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition-colors"
+                style={{ minHeight: '44px' }}
+              >
+                {t('recorder.review_expense')}
+              </button>
+            )}
             <button
               type="button"
               onClick={reRecord}
@@ -175,6 +304,12 @@ export function RecordPage() {
             {formatDuration(duration)}
           </p>
         </>
+      )}
+
+      {expenseDeviceUuid && (
+        <div className="mt-12 border-t border-gray-200 pt-8 w-full text-start">
+          <CameraCapture expenseDeviceUuid={expenseDeviceUuid} />
+        </div>
       )}
     </div>
   );

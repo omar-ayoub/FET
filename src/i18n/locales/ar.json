@@ -5,7 +5,9 @@
     "error": "حدث خطأ",
     "retry": "إعادة المحاولة",
     "shellLoaded": "تم تحميل هيكل التطبيق بنجاح",
-    "comingSoon": "قريبًا"
+    "comingSoon": "قريبًا",
+    "used_times": "مستخدم {{count}} مرات",
+    "unknown": "غير معروف"
   },
   "nav": {
     "home": "الرئيسية",
@@ -35,9 +37,16 @@
     "play": "تشغيل",
     "pause": "إيقاف مؤقت",
     "re_record": "إعادة التسجيل",
+    "review_expense": "مراجعة المصروف",
     "duration_format": "{{minutes}}:{{seconds}}",
     "max_duration_reached": "تم الوصول للحد الأقصى للتسجيل",
     "interrupted": "تم قطع التسجيل. يرجى المحاولة مرة أخرى.",
+    "transcribing": "جارٍ تحويل التسجيل إلى نص...",
+    "transcription_complete": "اكتمل النسخ",
+    "transcription_failed": "تعذر النسخ. اضغط \"مراجعة المصروف\" لإدخال البيانات يدوياً.",
+    "transcription_label": "النسخة الصوتية",
+    "offline_transcription_notice": "أنت غير متصل. سيتوفر النسخ عند إعادة الاتصال.",
+    "transcribe_now": "نسخ الآن",
     "error": {
       "permission_denied": "يلزم الوصول إلى الميكروفون. يرجى تفعيله من إعدادات جهازك.",
       "no_microphone": "لم يتم العثور على ميكروفون في هذا الجهاز.",
@@ -45,5 +54,73 @@
       "unsupported": "متصفحك لا يدعم التسجيل الصوتي. يرجى تحديث المتصفح.",
       "storage_full": "مساحة التخزين ممتلئة. يرجى تحرير بعض المساحة."
     }
+  },
+  "camera": {
+    "take_photo": "التقاط صورة",
+    "choose_photo": "اختيار من المعرض",
+    "confirm": "استخدام الصورة",
+    "retake": "إعادة التقاط",
+    "remove": "إزالة الصورة",
+    "compressing": "جارٍ المعالجة...",
+    "replace": "استبدال الصورة",
+    "preview_alt": "معاينة صورة الإيصال",
+    "error": {
+      "compression_failed": "تعذر معالجة هذه الصورة. يرجى المحاولة بصورة أخرى.",
+      "file_too_large": "هذا الملف كبير جدًا.",
+      "invalid_format": "صيغة الملف غير مدعومة. يرجى استخدام JPEG أو PNG.",
+      "storage_full": "مساحة التخزين ممتلئة. يرجى تحرير بعض المساحة.",
+      "heic_unsupported": "صيغة الصورة تحتاج تحويل. يرجى إعادة التقاط الصورة."
+    }
+  },
+  "review": {
+    "title": "مراجعة المصروف",
+    "editing_title": "تعديل المصروف",
+    "raw_transcription_label": "النسخة الصوتية",
+    "no_transcription": "لا توجد نسخة صوتية",
+    "amount_label": "المبلغ",
+    "amount_placeholder": "0.00",
+    "vendor_label": "التاجر",
+    "vendor_placeholder": "مثال: كارفور",
+    "category_label": "الفئة",
+    "category_placeholder": "اختر الفئة",
+    "category_other_label": "فئة أخرى",
+    "category_other_placeholder": "أدخل اسم الفئة",
+    "project_label": "المشروع",
+    "project_placeholder": "مثال: المشروع أ",
+    "notes_label": "ملاحظات",
+    "notes_placeholder": "ملاحظات اختيارية",
+    "confirm_button": "تأكيد ومزامنة",
+    "confirm_disabled_hint": "يلزم إدخال المبلغ والتاجر",
+    "cancel_button": "إلغاء",
+    "category": {
+      "food_beverage": "أغذية ومشروبات",
+      "transport": "مواصلات",
+      "supplies": "مستلزمات",
+      "venue": "مكان",
+      "equipment": "معدات",
+      "printing": "طباعة",
+      "staff": "موظفون",
+      "other": "أخرى"
+    }
+  },
+  "autocomplete": {
+    "no_results": "لا توجد نتائج مطابقة"
+  },
+  "settings": {
+    "event_log": "سجل الأحداث",
+    "clear_logs": "مسح",
+    "no_logs": "لا توجد أحداث مسجلة بعد"
+  },
+  "sync": {
+    "status_online": "متصل",
+    "status_offline": "غير متصل",
+    "sync_now": "مزامنة الآن",
+    "syncing": "جاري المزامنة...",
+    "last_synced_at": "آخر مزامنة في {{time}}",
+    "last_synced_never": "لم يتم المزامنة مسبقاً",
+    "pending_count": "{{count}} في الانتظار",
+    "permanently_failed_count": "{{count}} فشل",
+    "error_auth_expired": "انتهت الجلسة. يرجى تسجيل الدخول مرة أخرى.",
+    "error_missing_blob": "ملف الصوت مفقود. يرجى إعادة التسجيل."
   }
 }

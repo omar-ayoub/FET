@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 export interface PinPadProps {
@@ -11,6 +11,12 @@ export interface PinPadProps {
 export function PinPad({ onSubmit, disabled = false, error, maxLength = 4 }: PinPadProps) {
   const { t } = useTranslation();
   const [pin, setPin] = useState<string>('');
+
+  useEffect(() => {
+    if (error) {
+      setPin('');
+    }
+  }, [error]);
 
   const buttons = [
     '1', '2', '3',

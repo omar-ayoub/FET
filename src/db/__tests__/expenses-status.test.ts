@@ -122,15 +122,19 @@ describe('Expense Status Transitions - User Story 2', () => {
       expect(unchanged?.status).toBe('draft');
     });
 
-    it('rejects all transitions from synced (terminal state)', async () => {
+    it('allows synced → pending_sync for re-editing', async () => {
+      const expense = await createExpense('synced');
+
+      await transitionStatus(expense.device_uuid, 'pending_sync');
+      const updated = await db.expenses.get(expense.device_uuid);
+      expect(updated?.status).toBe('pending_sync');
+    });
+
+    it('rejects invalid transitions from synced', async () => {
       const expense = await createExpense('synced');
 
       await expect(
         transitionStatus(expense.device_uuid, 'draft')
-      ).rejects.toThrow(InvalidStatusTransition);
-
-      await expect(
-        transitionStatus(expense.device_uuid, 'pending_sync')
       ).rejects.toThrow(InvalidStatusTransition);
 
       await expect(

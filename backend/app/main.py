@@ -3,16 +3,33 @@ import uuid
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from slowapi.errors import RateLimitExceeded
 from fastapi.middleware.cors import CORSMiddleware
 
 import structlog
 from app.config import settings
 from app.database import create_db_engine, get_session_maker, close_db_engine
+from app.dependencies.rate_limit import limiter
 from app.logging_config import setup_logging
-from app.routers import auth, health
+from app.routers import ai, audio, auth, health, expenses, corrections, glossary
+from app.schemas.audio import NormalizationErrorResponse
 from app.services.health import HealthService
 
 logger = structlog.get_logger(__name__)
+
+
+async def _custom_rate_limit_exceeded_handler(request: Request, exc: RateLimitExceeded):
+    """Custom rate limit exception handler that returns structured JSON response."""
+    from fastapi import status
+
+    return JSONResponse(
+        status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+        content=NormalizationErrorResponse(
+            error_code="RATE_LIMIT_EXCEEDED",
+            detail="Too many requests. Please try again later.",
+        ).model_dump(),
+    )
 
 
 @asynccontextmanager
@@ -100,8 +117,16 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
+    app.state.limiter = limiter
+    app.add_exception_handler(RateLimitExceeded, _custom_rate_limit_exceeded_handler)
+
     app.include_router(health.router)
     app.include_router(auth.router)
+    app.include_router(audio.router)
+    app.include_router(ai.router)
+    app.include_router(expenses.router)
+    app.include_router(corrections.router)
+    app.include_router(glossary.router)
 
     return app
 

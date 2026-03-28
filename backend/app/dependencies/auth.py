@@ -1,25 +1,27 @@
-from typing import Annotated
-
-from fastapi import Depends, Header, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
 from app.models.employee import Employee
 from app.services.auth import AuthService
 
+_bearer_scheme = HTTPBearer(auto_error=False)
+
 
 async def get_current_employee(
-    authorization: Annotated[str, Header()],
+    request: Request,
+    credentials: HTTPAuthorizationCredentials | None = Depends(_bearer_scheme),
     session: AsyncSession = Depends(get_db),
 ) -> Employee:
     """FastAPI dependency to extract and verify JWT token, returning authenticated employee."""
-    if not authorization.startswith("Bearer "):
+    if not credentials:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid authentication header",
         )
 
-    token = authorization.replace("Bearer ", "")
+    token = credentials.credentials
     auth_service = AuthService(session)
     payload = auth_service.verify_token(token)
 
@@ -29,7 +31,7 @@ async def get_current_employee(
             detail="Invalid token",
         )
 
-    employee_id = int(payload.get("sub"))
+    employee_id = int(payload.get("sub") or 0)
     from sqlalchemy import select
     stmt = select(Employee).where(Employee.id == employee_id)
     result = await session.execute(stmt)
@@ -47,4 +49,5 @@ async def get_current_employee(
             detail="Employee account is inactive",
         )
 
+    request.state.employee = employee
     return employee

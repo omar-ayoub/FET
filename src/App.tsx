@@ -4,6 +4,7 @@ import { BaseLayout } from './components/BaseLayout';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AuthProvider } from './contexts/AuthContext';
 import { LoginPage, HomePage, ExpensesPage, RecordPage, SettingsPage } from './pages';
+import { ReviewPage } from './pages/ReviewPage';
 import { startAutoPurge } from './db/purge';
 
 function App() {
@@ -24,6 +25,7 @@ function App() {
               <Route index element={<HomePage />} />
               <Route path="expenses" element={<ExpensesPage />} />
               <Route path="record" element={<RecordPage />} />
+              <Route path="review" element={<ReviewPage />} />
               <Route path="settings" element={<SettingsPage />} />
             </Route>
           </Route>

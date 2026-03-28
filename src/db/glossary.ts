@@ -11,6 +11,7 @@ export async function createEntry(data: CreateGlossaryInput): Promise<string> {
     canonical_value: data.canonical_value,
     aliases: data.aliases ?? [],
     usage_count: 0,
+    last_used_at: null,
     created_at: new Date(),
   };
 

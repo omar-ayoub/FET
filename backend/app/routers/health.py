@@ -5,12 +5,14 @@ from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
+from app.schemas.audio import FfmpegHealthStatus
 from app.services.health import HealthService
 
 
 class HealthResponse(BaseModel):
     status: Literal["healthy", "degraded", "unhealthy"]
     database: Literal["connected", "disconnected"]
+    ffmpeg: FfmpegHealthStatus
     version: str
     timestamp: str
 

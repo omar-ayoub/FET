@@ -25,14 +25,22 @@ export async function createExpense(
     category: data.category ?? null,
     description: data.description ?? null,
     expense_date: data.expense_date ?? null,
+    project: null,
+    notes: null,
     audio_blob: data.audio_blob ?? null,
     audio_mime_type: data.audio_mime_type ?? null,
     image_blob: data.image_blob ?? null,
     extracted_data: data.extracted_data ?? null,
+    ai_extraction: null,
+    raw_transcription: null,
     status: 'draft',
     synced_at: null,
     created_at: now,
     updated_at: now,
+    retry_count: 0,
+    backoff_until: null,
+    last_failed_at: null,
+    failure_reason: null,
   };
 
   try {

@@ -40,9 +40,12 @@ describe('Status Machine', () => {
       expect(isValidTransition('error', 'error')).toBe(false);
     });
 
-    it('rejects all transitions from synced (terminal state)', () => {
+    it('allows synced → pending_sync (edit and re-sync)', () => {
+      expect(isValidTransition('synced', 'pending_sync')).toBe(true);
+    });
+
+    it('rejects invalid transitions from synced', () => {
       expect(isValidTransition('synced', 'draft')).toBe(false);
-      expect(isValidTransition('synced', 'pending_sync')).toBe(false);
       expect(isValidTransition('synced', 'error')).toBe(false);
     });
   });
@@ -53,6 +56,7 @@ describe('Status Machine', () => {
       ['pending_sync', 'synced'],
       ['pending_sync', 'error'],
       ['error', 'pending_sync'],
+      ['synced', 'pending_sync'],
     ];
 
     it.each(validTransitions)('does not throw for valid transition: %s → %s', (from, to) => {

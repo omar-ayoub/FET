@@ -5,7 +5,9 @@
     "error": "An error occurred",
     "retry": "Retry",
     "shellLoaded": "App shell loaded successfully",
-    "comingSoon": "Coming soon"
+    "comingSoon": "Coming soon",
+    "used_times": "Used {{count}} times",
+    "unknown": "Unknown"
   },
   "nav": {
     "home": "Home",
@@ -35,9 +37,16 @@
     "play": "Play",
     "pause": "Pause",
     "re_record": "Re-record",
+    "review_expense": "Review Expense",
     "duration_format": "{{minutes}}:{{seconds}}",
     "max_duration_reached": "Maximum recording length reached",
     "interrupted": "Recording was interrupted. Please try again.",
+    "transcribing": "Transcribing your recording...",
+    "transcription_complete": "Transcription complete",
+    "transcription_failed": "Could not transcribe. Tap \"Review Expense\" to enter details manually.",
+    "transcription_label": "Transcription",
+    "offline_transcription_notice": "You are offline. Transcription will be available when you reconnect.",
+    "transcribe_now": "Transcribe Now",
     "error": {
       "permission_denied": "Microphone access is required. Please enable it in your device settings.",
       "no_microphone": "No microphone found on this device.",
@@ -45,5 +54,73 @@
       "unsupported": "Your browser does not support voice recording. Please update your browser.",
       "storage_full": "Device storage is full. Please free some space."
     }
+  },
+  "camera": {
+    "take_photo": "Take Photo",
+    "choose_photo": "Choose from Gallery",
+    "confirm": "Use Photo",
+    "retake": "Retake",
+    "remove": "Remove Photo",
+    "compressing": "Processing...",
+    "replace": "Replace Photo",
+    "preview_alt": "Receipt photo preview",
+    "error": {
+      "compression_failed": "Could not process this image. Please try another.",
+      "file_too_large": "This file is too large to process.",
+      "invalid_format": "This file format is not supported. Please use JPEG or PNG.",
+      "storage_full": "Device storage is full. Please free some space.",
+      "heic_unsupported": "This image format requires conversion. Please retake the photo."
+    }
+  },
+  "review": {
+    "title": "Review Expense",
+    "editing_title": "Edit Expense",
+    "raw_transcription_label": "Transcription",
+    "no_transcription": "No transcription available",
+    "amount_label": "Amount",
+    "amount_placeholder": "0.00",
+    "vendor_label": "Vendor",
+    "vendor_placeholder": "e.g., Carrefour",
+    "category_label": "Category",
+    "category_placeholder": "Select category",
+    "category_other_label": "Other Category",
+    "category_other_placeholder": "Enter category name",
+    "project_label": "Project",
+    "project_placeholder": "e.g., Project Alpha",
+    "notes_label": "Notes",
+    "notes_placeholder": "Optional notes",
+    "confirm_button": "Confirm & Sync",
+    "confirm_disabled_hint": "Amount and vendor are required",
+    "cancel_button": "Cancel",
+    "category": {
+      "food_beverage": "Food & Beverage",
+      "transport": "Transport",
+      "supplies": "Supplies",
+      "venue": "Venue",
+      "equipment": "Equipment",
+      "printing": "Printing",
+      "staff": "Staff",
+      "other": "Other"
+    }
+  },
+  "autocomplete": {
+    "no_results": "No matching entries"
+  },
+  "settings": {
+    "event_log": "Event Log",
+    "clear_logs": "Clear",
+    "no_logs": "No events recorded yet"
+  },
+  "sync": {
+    "status_online": "Online",
+    "status_offline": "Offline",
+    "sync_now": "Sync Now",
+    "syncing": "Syncing...",
+    "last_synced_at": "Last synced at {{time}}",
+    "last_synced_never": "Never synced",
+    "pending_count": "{{count}} pending",
+    "permanently_failed_count": "{{count}} failed",
+    "error_auth_expired": "Session expired. Please log in again.",
+    "error_missing_blob": "Audio file missing. Please re-record."
   }
 }

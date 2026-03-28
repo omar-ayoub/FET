@@ -18,6 +18,7 @@ interface UseVoiceRecorderReturn {
   audioMimeType: string | null;
   isPlaying: boolean;
   playbackProgress: number;
+  audioLevels: number[];
   requestPermission: () => Promise<void>;
   startRecording: () => Promise<void>;
   stopRecording: () => void;
@@ -39,6 +40,8 @@ export function useVoiceRecorder({
   const [audioMimeType, setAudioMimeType] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [playbackProgress, setPlaybackProgress] = useState(0);
+  const NUM_BARS = 7;
+  const [audioLevels, setAudioLevels] = useState<number[]>(() => new Array(NUM_BARS).fill(0));
 
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -49,6 +52,10 @@ export function useVoiceRecorder({
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const recordingStartTimeRef = useRef<number>(0);
   const pointerIdRef = useRef<number | null>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const sourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
+  const animationFrameRef = useRef<number | null>(null);
 
   const requestPermission = useCallback(async () => {
     try {
@@ -131,6 +138,53 @@ export function useVoiceRecorder({
       recordingStartTimeRef.current = Date.now();
       recorder.start();
 
+      // Set up Web Audio API AnalyserNode for real-time frequency visualization
+      try {
+        if (!audioContextRef.current) {
+          audioContextRef.current = new AudioContext();
+        }
+        const ctx = audioContextRef.current;
+        if (ctx.state === 'suspended') {
+          await ctx.resume();
+        }
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 64;
+        analyser.smoothingTimeConstant = 0.4;
+        analyserRef.current = analyser;
+
+        const source = ctx.createMediaStreamSource(mediaStreamRef.current!);
+        source.connect(analyser);
+        sourceRef.current = source;
+
+        // frequencyBinCount = fftSize / 2 = 32 bins
+        const freqData = new Uint8Array(analyser.frequencyBinCount);
+        const binsPerBar = Math.floor(analyser.frequencyBinCount / NUM_BARS);
+
+        const updateLevels = () => {
+          if (!analyserRef.current) return;
+          analyserRef.current.getByteFrequencyData(freqData);
+
+          const levels = new Array(NUM_BARS);
+          for (let bar = 0; bar < NUM_BARS; bar++) {
+            const start = bar * binsPerBar;
+            const end = start + binsPerBar;
+            let sum = 0;
+            for (let i = start; i < end && i < freqData.length; i++) {
+              sum += freqData[i];
+            }
+            // Normalize 0-255 to 0-1, boost lower frequencies for voice
+            const avg = sum / binsPerBar / 255;
+            const boost = bar < 3 ? 2.5 : bar < 5 ? 1.8 : 1.2;
+            levels[bar] = Math.min(1, avg * boost);
+          }
+          setAudioLevels(levels);
+          animationFrameRef.current = requestAnimationFrame(updateLevels);
+        };
+        animationFrameRef.current = requestAnimationFrame(updateLevels);
+      } catch {
+        // Audio analysis is non-critical — recording works without it
+      }
+
       if ('vibrate' in navigator) {
         navigator.vibrate(50);
       }
@@ -167,6 +221,18 @@ export function useVoiceRecorder({
       clearInterval(durationTimerRef.current);
       durationTimerRef.current = null;
     }
+
+    // Stop audio level monitoring
+    if (animationFrameRef.current) {
+      cancelAnimationFrame(animationFrameRef.current);
+      animationFrameRef.current = null;
+    }
+    if (sourceRef.current) {
+      sourceRef.current.disconnect();
+      sourceRef.current = null;
+    }
+    analyserRef.current = null;
+    setAudioLevels(new Array(NUM_BARS).fill(0));
   }, []);
 
   const reRecord = useCallback(async () => {
@@ -314,6 +380,15 @@ export function useVoiceRecorder({
         audioRef.current.pause();
         audioRef.current = null;
       }
+      if (animationFrameRef.current) {
+        cancelAnimationFrame(animationFrameRef.current);
+      }
+      if (sourceRef.current) {
+        sourceRef.current.disconnect();
+      }
+      if (audioContextRef.current) {
+        audioContextRef.current.close();
+      }
     };
   }, []);
 
@@ -326,6 +401,7 @@ export function useVoiceRecorder({
     audioMimeType,
     isPlaying,
     playbackProgress,
+    audioLevels,
     requestPermission,
     startRecording,
     stopRecording,

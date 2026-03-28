@@ -10,6 +10,8 @@ services:
       - .env
     environment:
       TEST_DATABASE_URL: "postgresql+psycopg://pillars:dev_password@db:5432/pillars_test"
+    volumes:
+      - uploads_data:/app/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -47,3 +49,4 @@ networks:
 
 volumes:
   pgdata:
+  uploads_data:

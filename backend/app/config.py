@@ -18,6 +18,9 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     app_version: str = "0.1.0"
     environment: str = "development"
+    openai_api_key: str
+    openai_max_retries: int = 3
+    ai_max_file_size_mb: int = 25
 
     @field_validator("db_pool_size")
     @classmethod
