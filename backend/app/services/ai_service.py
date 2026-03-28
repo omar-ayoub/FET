@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 import structlog
 
 from app.config import settings
+from app.ai_pricing import AIModel, calculate_cost
 from app.schemas.ai import ExtractionResult, ProcessResponse
 from app.services.audio import NormalizationService
 
@@ -158,7 +159,15 @@ def clean_vendor(raw_vendor: str | None, glossary: list) -> str | None:
 
 # ── Transcription ─────────────────────────────────────────────────────────────
 
-async def transcribe(file_bytes: bytes, filename: str) -> str:
+async def transcribe(
+    file_bytes: bytes,
+    filename: str,
+    *,
+    employee_id: int | None = None,
+    db: AsyncSession | None = None,
+) -> str:
+    from app.repositories.usage_repo import log_usage
+
     start_time = time.time()
     logger.info("transcription_started", filename=filename, file_size_bytes=len(file_bytes))
 
@@ -173,13 +182,33 @@ async def transcribe(file_bytes: bytes, filename: str) -> str:
                 "This is Egyptian Arabic dialect for expense recording."
             ),
         )
+
+        # Capture actual token usage returned by the API (may be None on older SDK)
+        usage = getattr(response, "usage", None)
+        input_tokens = getattr(usage, "input_tokens", 0) or 0
+        output_tokens = getattr(usage, "output_tokens", 0) or 0
+
         duration_ms = round((time.time() - start_time) * 1000, 2)
         logger.info(
             "transcription_completed",
             filename=filename,
             duration_ms=duration_ms,
             transcription_length=len(response.text),
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
+            estimated_cost_usd=calculate_cost(AIModel.GPT4O_MINI_TRANSCRIBE, input_tokens, output_tokens),
         )
+
+        if db is not None:
+            await log_usage(
+                db,
+                employee_id=employee_id,
+                model=AIModel.GPT4O_MINI_TRANSCRIBE,
+                operation="transcription",
+                input_tokens=input_tokens,
+                output_tokens=output_tokens,
+            )
+
         return response.text
     except RateLimitError as e:
         logger.warning("transcription_rate_limit", filename=filename, error=str(e))
@@ -205,8 +234,9 @@ def estimate_tokens(text: str) -> int:
     return max(1, len(text) // 4)
 
 
-async def extract(transcription: str, db: AsyncSession) -> ExtractionResult:
+async def extract(transcription: str, db: AsyncSession, *, employee_id: int | None = None) -> ExtractionResult:
     from app.repositories.context_repo import get_top_corrections, get_top_glossary_entries
+    from app.repositories.usage_repo import log_usage
 
     start_time = time.time()
     corrections = await get_top_corrections(db)
@@ -236,6 +266,18 @@ async def extract(transcription: str, db: AsyncSession) -> ExtractionResult:
         )
         content = response.choices[0].message.content
         data = json.loads(content) if content else {}
+
+        # Log token usage for first attempt
+        usage = response.usage
+        if usage:
+            await log_usage(
+                db,
+                employee_id=employee_id,
+                model=AIModel.GPT4O_MINI,
+                operation="extraction",
+                input_tokens=usage.prompt_tokens,
+                output_tokens=usage.completion_tokens,
+            )
     except RateLimitError as e:
         logger.warning("extraction_rate_limit", error=str(e))
         raise HTTPException(status_code=429, detail="AI service rate limit exceeded. Please retry later.")
@@ -272,6 +314,18 @@ async def extract(transcription: str, db: AsyncSession) -> ExtractionResult:
             )
             content = response.choices[0].message.content
             data = json.loads(content) if content else {}
+
+            # Log token usage for retry attempt separately
+            usage = response.usage
+            if usage:
+                await log_usage(
+                    db,
+                    employee_id=employee_id,
+                    model=AIModel.GPT4O_MINI,
+                    operation="extraction_retry",
+                    input_tokens=usage.prompt_tokens,
+                    output_tokens=usage.completion_tokens,
+                )
         except RateLimitError as e:
             logger.warning("extraction_retry_rate_limit", error=str(e))
             raise HTTPException(status_code=429, detail="AI service rate limit exceeded. Please retry later.")
@@ -327,7 +381,7 @@ async def extract(transcription: str, db: AsyncSession) -> ExtractionResult:
 
 # ── Process (normalize → transcribe → extract) ───────────────────────────────
 
-async def process(file_bytes: bytes, filename: str, db: AsyncSession) -> ProcessResponse:
+async def process(file_bytes: bytes, filename: str, db: AsyncSession, *, employee_id: int | None = None) -> ProcessResponse:
     in_fd = None
     in_path = None
     out_fd = None
@@ -369,11 +423,11 @@ async def process(file_bytes: bytes, filename: str, db: AsyncSession) -> Process
             )
 
         # Transcription phase
-        transcription = await transcribe(wav_bytes, "normalized.wav")
+        transcription = await transcribe(wav_bytes, "normalized.wav", employee_id=employee_id, db=db)
 
         # Extraction phase
         try:
-            expense = await extract(transcription, db)
+            expense = await extract(transcription, db, employee_id=employee_id)
             return ProcessResponse(transcription=transcription, expense=expense, extraction_error=None)
         except HTTPException as e:
             if e.status_code == 422:

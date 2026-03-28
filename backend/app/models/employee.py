@@ -18,3 +18,6 @@ class Employee(Base, TimestampMixin):
     corrections: Mapped[list["Correction"]] = relationship(
         "Correction", back_populates="employee"
     )
+    ai_usage_logs: Mapped[list["AIUsageLog"]] = relationship(
+        "AIUsageLog", back_populates="employee"
+    )

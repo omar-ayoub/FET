@@ -22,6 +22,7 @@ async def transcribe_audio(
     request: Request,
     file: UploadFile = File(...),
     current_employee: Employee = Depends(get_current_employee),
+    db: AsyncSession = Depends(get_db),
 ):
     max_file_bytes = settings.ai_max_file_size_mb * 1024 * 1024
     file_bytes = await file.read()
@@ -48,7 +49,12 @@ async def transcribe_audio(
             detail="Invalid audio file: unable to process the provided file",
         )
 
-    transcription = await transcribe(file_bytes, file.filename or "audio.wav")
+    transcription = await transcribe(
+        file_bytes,
+        file.filename or "audio.wav",
+        employee_id=current_employee.id,
+        db=db,
+    )
     logger.info(
         "transcribe_completed",
         employee_id=current_employee.id,
@@ -66,7 +72,7 @@ async def extract_expense(
     current_employee: Employee = Depends(get_current_employee),
     db: AsyncSession = Depends(get_db),
 ):
-    result = await extract(body.transcription, db)
+    result = await extract(body.transcription, db, employee_id=current_employee.id)
     logger.info(
         "extract_completed",
         employee_id=current_employee.id,
@@ -110,7 +116,7 @@ async def process_audio(
             detail="Invalid audio file: unable to process the provided file",
         )
 
-    result = await process(file_bytes, file.filename or "audio", db)
+    result = await process(file_bytes, file.filename or "audio", db, employee_id=current_employee.id)
     logger.info(
         "process_completed",
         employee_id=current_employee.id,

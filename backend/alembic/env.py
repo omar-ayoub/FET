@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from app.config import settings
 from app.models.base import Base
+import app.models  # noqa: F401 — registers all models with Base.metadata for autogenerate
 
 config = context.config
 
