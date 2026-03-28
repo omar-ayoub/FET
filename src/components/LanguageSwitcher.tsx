@@ -12,7 +12,7 @@ export function LanguageSwitcher() {
   return (
     <button
       type="button"
-      className="min-w-[44px] min-h-[44px] flex items-center justify-center px-3 py-2 rounded-lg text-sm font-medium text-white/90 hover:bg-white/10 active:bg-white/20 transition-colors"
+      className="min-w-11 min-h-11 flex items-center justify-center ps-3 pe-3 py-2 rounded-lg text-sm font-medium text-white/90 hover:bg-white/10 active:bg-white/20 transition-ui focus-ring"
       onClick={handleClick}
       aria-label={`${t('lang.label')}: ${t('lang.switchTo')}`}
     >

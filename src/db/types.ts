@@ -6,6 +6,7 @@ export interface AIExtractionSnapshot {
   category: string | null;
   project: string | null;
   notes: string | null;
+  paid_with_personal_funds: boolean;
 }
 
 export interface ExtractedExpense {
@@ -28,6 +29,7 @@ export interface LocalExpense {
   expense_date: string | null;
   project: string | null;
   notes: string | null;
+  paid_with_personal_funds: boolean;
   audio_blob: Blob | null;
   audio_mime_type: string | null;
   image_blob: Blob | null;
@@ -71,6 +73,7 @@ export interface CreateExpenseInput {
   category?: string | null;
   description?: string | null;
   expense_date?: string | null;
+  paid_with_personal_funds?: boolean;
   audio_blob?: Blob | null;
   audio_mime_type?: string | null;
   image_blob?: Blob | null;
@@ -84,6 +87,7 @@ export interface UpdateExpenseInput {
   category?: string | null;
   description?: string | null;
   expense_date?: string | null;
+  paid_with_personal_funds?: boolean;
   audio_blob?: Blob | null;
   audio_mime_type?: string | null;
   image_blob?: Blob | null;

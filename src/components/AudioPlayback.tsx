@@ -41,7 +41,7 @@ export function AudioPlayback({
           </svg>
         )}
       </button>
-      <span className="text-lg font-medium text-gray-900">
+      <span className="text-lg font-medium text-content-primary">
         {formatTime(elapsed)}
       </span>
     </div>

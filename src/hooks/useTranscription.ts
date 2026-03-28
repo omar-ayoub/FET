@@ -53,12 +53,15 @@ export function useTranscription(): UseTranscriptionReturn {
           category: mapCategory(result.expense.category),
           project: result.expense.project,
           notes: result.expense.notes,
+          paid_with_personal_funds: result.expense.paid_with_personal_funds ?? false,
         };
       }
 
       await updateExpense(expenseUuid, {
         raw_transcription: result.transcription,
         ai_extraction: aiExtraction,
+        // Pre-fill paid_with_personal_funds from AI detection so ReviewForm shows it immediately
+        ...(aiExtraction?.paid_with_personal_funds ? { paid_with_personal_funds: true } : {}),
       });
       logger.info('transcription', 'Expense updated with AI data', {
         expenseUuid,

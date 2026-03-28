@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useCameraCapture } from '../hooks/useCameraCapture';
+import { Spinner } from './Spinner';
 
 export interface CameraCaptureProps {
   expenseDeviceUuid: string;
@@ -20,10 +21,9 @@ export function CameraCapture({ expenseDeviceUuid }: CameraCaptureProps) {
     galleryInputRef,
   } = useCameraCapture({ expenseDeviceUuid });
 
-  const minButtonSize = '44px';
 
   return (
-    <div className="w-full max-w-md mx-auto px-4 py-6" aria-busy={state === 'compressing'}>
+    <div className="w-full max-w-md mx-auto ps-4 pe-4 py-6" aria-busy={state === 'compressing'}>
       <input
         ref={cameraInputRef}
         type="file"
@@ -45,8 +45,7 @@ export function CameraCapture({ expenseDeviceUuid }: CameraCaptureProps) {
           <button
             type="button"
             onClick={capturePhoto}
-            className={`flex items-center justify-center gap-2 px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-lg font-medium focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition-colors`}
-            style={{ minWidth: minButtonSize, minHeight: minButtonSize }}
+            className="min-h-11 flex items-center justify-center gap-2 ps-6 pe-6 py-3 bg-primary-600 hover:bg-primary-700 dark:bg-primary-700 dark:hover:bg-primary-600 text-white rounded-lg font-medium focus-ring transition-ui"
             aria-label={t('camera.take_photo')}
           >
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -58,8 +57,7 @@ export function CameraCapture({ expenseDeviceUuid }: CameraCaptureProps) {
           <button
             type="button"
             onClick={selectPhoto}
-            className={`flex items-center justify-center gap-2 px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-900 rounded-lg font-medium focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 transition-colors`}
-            style={{ minWidth: minButtonSize, minHeight: minButtonSize }}
+            className="min-h-11 flex items-center justify-center gap-2 ps-6 pe-6 py-3 bg-surface-secondary hover:bg-gray-200 dark:hover:bg-gray-700 text-content-primary rounded-lg font-medium focus-ring-secondary transition-ui"
             aria-label={t('camera.choose_photo')}
           >
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -72,10 +70,8 @@ export function CameraCapture({ expenseDeviceUuid }: CameraCaptureProps) {
 
       {state === 'compressing' && (
         <div className="flex flex-col items-center justify-center py-8">
-          <div className="w-12 h-12 border-4 border-gray-200 border-t-primary-600 rounded-full animate-spin mb-4" role="status">
-            <span className="sr-only">{t('camera.compressing')}</span>
-          </div>
-          <p className="text-gray-700">{t('camera.compressing')}</p>
+          <Spinner size="lg" className="mb-4" />
+          <p className="text-content-primary">{t('camera.compressing')}</p>
         </div>
       )}
 
@@ -85,15 +81,14 @@ export function CameraCapture({ expenseDeviceUuid }: CameraCaptureProps) {
             <img
               src={previewUrl}
               alt={t('camera.preview_alt')}
-              className="w-full h-auto rounded-lg border border-gray-200"
+              className="w-full h-auto rounded-lg border border-border-default"
             />
           </div>
           <div className="flex gap-3">
             <button
               type="button"
               onClick={retakePhoto}
-              className={`flex items-center justify-center gap-2 px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-900 rounded-lg font-medium focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 transition-colors`}
-              style={{ minWidth: minButtonSize, minHeight: minButtonSize }}
+              className="min-h-11 flex items-center justify-center gap-2 ps-6 pe-6 py-3 bg-surface-secondary hover:bg-gray-200 dark:hover:bg-gray-700 text-content-primary rounded-lg font-medium focus-ring-secondary transition-ui"
               aria-label={t('camera.retake')}
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -104,8 +99,7 @@ export function CameraCapture({ expenseDeviceUuid }: CameraCaptureProps) {
             <button
               type="button"
               onClick={confirmPhoto}
-              className={`flex items-center justify-center gap-2 px-6 py-3 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-colors`}
-              style={{ minWidth: minButtonSize, minHeight: minButtonSize }}
+              className="min-h-11 flex items-center justify-center gap-2 ps-6 pe-6 py-3 bg-green-600 hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-600 text-white rounded-lg font-medium focus-ring transition-ui"
               aria-label={t('camera.confirm')}
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -123,15 +117,14 @@ export function CameraCapture({ expenseDeviceUuid }: CameraCaptureProps) {
             <img
               src={previewUrl}
               alt={t('camera.preview_alt')}
-              className="w-full h-auto rounded-lg border border-gray-200"
+              className="w-full h-auto rounded-lg border border-border-default bg-surface-elevated"
             />
           </div>
           <div className="flex gap-3">
             <button
               type="button"
               onClick={capturePhoto}
-              className={`flex items-center justify-center gap-2 px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-lg font-medium focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition-colors`}
-              style={{ minWidth: minButtonSize, minHeight: minButtonSize }}
+              className="min-h-11 flex items-center justify-center gap-2 ps-6 pe-6 py-3 bg-primary-600 hover:bg-primary-700 dark:bg-primary-700 dark:hover:bg-primary-600 text-white rounded-lg font-medium focus-ring transition-ui"
               aria-label={t('camera.replace')}
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -143,8 +136,7 @@ export function CameraCapture({ expenseDeviceUuid }: CameraCaptureProps) {
             <button
               type="button"
               onClick={removePhoto}
-              className={`flex items-center justify-center gap-2 px-6 py-3 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg font-medium focus:outline-none focus:ring-2 focus:ring-red-400 focus:ring-offset-2 transition-colors`}
-              style={{ minWidth: minButtonSize, minHeight: minButtonSize }}
+              className="min-h-11 flex items-center justify-center gap-2 ps-6 pe-6 py-3 bg-red-100 hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50 text-red-700 dark:text-red-400 rounded-lg font-medium focus-ring transition-ui"
               aria-label={t('camera.remove')}
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -158,13 +150,13 @@ export function CameraCapture({ expenseDeviceUuid }: CameraCaptureProps) {
 
       {state === 'error' && error && (
         <div className="flex flex-col items-center gap-4">
-          <div className="w-full p-4 rounded-lg bg-red-50 border border-red-200 max-w-sm">
+          <div className="w-full p-4 rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 max-w-sm">
             <div className="flex items-start gap-3">
-              <svg className="w-5 h-5 text-red-600 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+              <svg className="w-5 h-5 text-red-600 dark:text-red-400 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
               </svg>
               <div className="text-start">
-                <p className="text-sm font-medium text-red-800" role="alert">
+                <p className="text-sm font-medium text-red-800 dark:text-red-300" role="alert">
                   {t(error)}
                 </p>
               </div>
@@ -173,8 +165,7 @@ export function CameraCapture({ expenseDeviceUuid }: CameraCaptureProps) {
           <button
             type="button"
             onClick={capturePhoto}
-            className={`flex items-center justify-center gap-2 px-6 py-3 bg-primary-600 hover:bg-primary-700 text-white rounded-lg font-medium focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 transition-colors`}
-            style={{ minWidth: minButtonSize, minHeight: minButtonSize }}
+            className="min-h-11 flex items-center justify-center gap-2 ps-6 pe-6 py-3 bg-primary-600 hover:bg-primary-700 dark:bg-primary-700 dark:hover:bg-primary-600 text-white rounded-lg font-medium focus-ring transition-ui"
             aria-label={t('common.retry')}
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

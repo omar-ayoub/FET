@@ -5,9 +5,21 @@
     "error": "An error occurred",
     "retry": "Retry",
     "shellLoaded": "App shell loaded successfully",
+    "greeting": "Hello, {{name}}",
+    "today": "Today",
     "comingSoon": "Coming soon",
     "used_times": "Used {{count}} times",
-    "unknown": "Unknown"
+    "unknown": "Unknown",
+    "dismiss": "Dismiss"
+  },
+  "home": {
+    "record_expense": "Record Expense",
+    "today_total": "Today's Total",
+    "today_count_one": "{{count}} expense",
+    "today_count_other": "{{count}} expenses",
+    "no_expenses_today": "No expenses recorded today",
+    "recent": "Recent Expenses",
+    "view_all": "View All"
   },
   "nav": {
     "home": "Home",
@@ -23,12 +35,12 @@
   "auth": {
     "login_title": "Login",
     "enter_pin": "Enter your PIN",
-    "submit": "Submit",
+    "submit": "Sign In",
     "clear": "Clear",
-    "invalid_pin": "Invalid PIN. Please try again.",
+    "invalid_pin": "Wrong PIN. Try again.",
     "rate_limited": "Too many attempts. Try again in {{minutes}} minutes.",
-    "network_error": "Cannot connect to server",
-    "session_expired": "Session expired. Please log in again."
+    "network_error": "No connection. Check your signal.",
+    "session_expired": "You've been logged out. Enter your PIN to continue."
   },
   "recorder": {
     "hold_to_record": "Hold to record",
@@ -42,7 +54,7 @@
     "max_duration_reached": "Maximum recording length reached",
     "interrupted": "Recording was interrupted. Please try again.",
     "transcribing": "Transcribing your recording...",
-    "transcription_complete": "Transcription complete",
+    "transcription_complete": "Done! Review the details below.",
     "transcription_failed": "Could not transcribe. Tap \"Review Expense\" to enter details manually.",
     "transcription_label": "Transcription",
     "offline_transcription_notice": "You are offline. Transcription will be available when you reconnect.",
@@ -66,7 +78,7 @@
     "preview_alt": "Receipt photo preview",
     "error": {
       "compression_failed": "Could not process this image. Please try another.",
-      "file_too_large": "This file is too large to process.",
+      "file_too_large": "Photo is too large. Try taking a new one.",
       "invalid_format": "This file format is not supported. Please use JPEG or PNG.",
       "storage_full": "Device storage is full. Please free some space.",
       "heic_unsupported": "This image format requires conversion. Please retake the photo."
@@ -89,9 +101,13 @@
     "project_placeholder": "e.g., Project Alpha",
     "notes_label": "Notes",
     "notes_placeholder": "Optional notes",
-    "confirm_button": "Confirm & Sync",
+    "confirm_button": "Save & Send",
+    "confirm_quick": "AI got it right — Send",
     "confirm_disabled_hint": "Amount and vendor are required",
     "cancel_button": "Cancel",
+    "saved": "Saved!",
+    "paid_personal_label": "Paid with personal funds",
+    "paid_personal_hint": "Tap when you paid from your own pocket, not the company's cash.",
     "category": {
       "food_beverage": "Food & Beverage",
       "transport": "Transport",
@@ -103,15 +119,31 @@
       "other": "Other"
     }
   },
+  "expenses": {
+    "empty_title": "No expenses yet",
+    "empty_body": "Your recorded expenses appear here.",
+    "empty_cta": "Record your first expense"
+  },
   "autocomplete": {
-    "no_results": "No matching entries"
+    "no_results": "No matches found"
   },
   "settings": {
+    "appearance": "Appearance",
+    "theme_light": "Light",
+    "theme_dark": "Dark",
+    "theme_system": "System",
+    "account": "Account",
+    "logout": "Logout",
+    "logout_confirm": "Are you sure you want to logout?",
     "event_log": "Event Log",
-    "clear_logs": "Clear",
+    "event_log_expand": "Show Event Log",
+    "event_log_collapse": "Hide Event Log",
+    "event_log_description": "Technical logs — share with your admin if something goes wrong.",
+    "clear_logs": "Clear Logs",
     "no_logs": "No events recorded yet"
   },
   "sync": {
+    "status": "Sync status",
     "status_online": "Online",
     "status_offline": "Offline",
     "sync_now": "Sync Now",
@@ -119,8 +151,14 @@
     "last_synced_at": "Last synced at {{time}}",
     "last_synced_never": "Never synced",
     "pending_count": "{{count}} pending",
-    "permanently_failed_count": "{{count}} failed",
-    "error_auth_expired": "Session expired. Please log in again.",
-    "error_missing_blob": "Audio file missing. Please re-record."
+    "synced_count": "{{count}} synced",
+    "permanently_failed_count": "{{count}} need attention",
+    "error_auth_expired": "You've been logged out. Enter your PIN to continue.",
+    "error_missing_blob": "Recording not found. Please re-record this expense.",
+    "expense_status_draft": "Draft",
+    "expense_status_synced": "Synced",
+    "expense_status_pending_sync": "Pending sync",
+    "expense_status_error": "Sync error",
+    "expense_status_permanently_failed": "Failed — needs attention"
   }
 }

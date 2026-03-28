@@ -185,7 +185,7 @@ export function useVoiceRecorder({
         // Audio analysis is non-critical — recording works without it
       }
 
-      if ('vibrate' in navigator) {
+      if ('vibrate' in navigator && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         navigator.vibrate(50);
       }
 
@@ -212,7 +212,7 @@ export function useVoiceRecorder({
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
       mediaRecorderRef.current.stop();
 
-      if ('vibrate' in navigator) {
+      if ('vibrate' in navigator && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         navigator.vibrate([50, 50, 50]);
       }
     }

@@ -4,10 +4,11 @@ export interface ProcessResponse {
   transcription: string;
   expense: {
     amount: number;
-    vendor: string;
+    vendor: string | null;
     category: string;
     project: string | null;
     notes: string | null;
+    paid_with_personal_funds: boolean;
   } | null;
   extraction_error: string | null;
 }

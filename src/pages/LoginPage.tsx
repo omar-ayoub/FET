@@ -41,9 +41,9 @@ export function LoginPage() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
-      <h1 className="text-2xl font-bold text-gray-800 mb-6">{t('auth.login_title')}</h1>
-      <p className="text-gray-600 mb-8">{t('auth.enter_pin')}</p>
+    <div className="flex flex-col items-center justify-center min-h-center text-center ps-4 pe-4">
+      <h1 className="text-2xl font-bold text-content-primary mb-6">{t('auth.login_title')}</h1>
+      <p className="text-content-secondary mb-8">{t('auth.enter_pin')}</p>
       <PinPad
         onSubmit={handleSubmit}
         disabled={isLoading || rateLimitMinutes > 0}

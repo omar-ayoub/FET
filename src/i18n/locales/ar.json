@@ -5,9 +5,21 @@
     "error": "حدث خطأ",
     "retry": "إعادة المحاولة",
     "shellLoaded": "تم تحميل هيكل التطبيق بنجاح",
+    "greeting": "أهلاً، {{name}}",
+    "today": "اليوم",
     "comingSoon": "قريبًا",
     "used_times": "مستخدم {{count}} مرات",
-    "unknown": "غير معروف"
+    "unknown": "غير معروف",
+    "dismiss": "إغلاق"
+  },
+  "home": {
+    "record_expense": "تسجيل مصروف",
+    "today_total": "إجمالي اليوم",
+    "today_count_one": "مصروف واحد",
+    "today_count_other": "{{count}} مصروفات",
+    "no_expenses_today": "لا توجد مصروفات اليوم",
+    "recent": "المصروفات الأخيرة",
+    "view_all": "عرض الكل"
   },
   "nav": {
     "home": "الرئيسية",
@@ -23,12 +35,12 @@
   "auth": {
     "login_title": "تسجيل الدخول",
     "enter_pin": "أدخل رقم التعريف",
-    "submit": "إرسال",
+    "submit": "دخول",
     "clear": "مسح",
-    "invalid_pin": "رقم التعريف غير صحيح",
+    "invalid_pin": "الرقم غير صحيح. حاول مرة أخرى.",
     "rate_limited": "محاولات كثيرة. حاول مرة أخرى بعد {{minutes}} دقائق",
-    "network_error": "لا يمكن الاتصال بالخادم",
-    "session_expired": "انتهت الجلسة. يرجى تسجيل الدخول مرة أخرى"
+    "network_error": "لا يوجد اتصال. تحقق من الإشارة.",
+    "session_expired": "تم تسجيل خروجك. أدخل رقمك للمتابعة."
   },
   "recorder": {
     "hold_to_record": "اضغط مع الاستمرار للتسجيل",
@@ -42,7 +54,7 @@
     "max_duration_reached": "تم الوصول للحد الأقصى للتسجيل",
     "interrupted": "تم قطع التسجيل. يرجى المحاولة مرة أخرى.",
     "transcribing": "جارٍ تحويل التسجيل إلى نص...",
-    "transcription_complete": "اكتمل النسخ",
+    "transcription_complete": "تم! راجع التفاصيل أدناه.",
     "transcription_failed": "تعذر النسخ. اضغط \"مراجعة المصروف\" لإدخال البيانات يدوياً.",
     "transcription_label": "النسخة الصوتية",
     "offline_transcription_notice": "أنت غير متصل. سيتوفر النسخ عند إعادة الاتصال.",
@@ -66,7 +78,7 @@
     "preview_alt": "معاينة صورة الإيصال",
     "error": {
       "compression_failed": "تعذر معالجة هذه الصورة. يرجى المحاولة بصورة أخرى.",
-      "file_too_large": "هذا الملف كبير جدًا.",
+      "file_too_large": "الصورة كبيرة جداً. حاول التقاط صورة جديدة.",
       "invalid_format": "صيغة الملف غير مدعومة. يرجى استخدام JPEG أو PNG.",
       "storage_full": "مساحة التخزين ممتلئة. يرجى تحرير بعض المساحة.",
       "heic_unsupported": "صيغة الصورة تحتاج تحويل. يرجى إعادة التقاط الصورة."
@@ -89,9 +101,13 @@
     "project_placeholder": "مثال: المشروع أ",
     "notes_label": "ملاحظات",
     "notes_placeholder": "ملاحظات اختيارية",
-    "confirm_button": "تأكيد ومزامنة",
+    "confirm_button": "حفظ وإرسال",
+    "confirm_quick": "الذكاء الاصطناعي ملأها — إرسال",
     "confirm_disabled_hint": "يلزم إدخال المبلغ والتاجر",
     "cancel_button": "إلغاء",
+    "saved": "تم الحفظ!",
+    "paid_personal_label": "دفع من أموالي الخاصة",
+    "paid_personal_hint": "اضغط هنا لو دفعت من جيبك الخاص، مش من صندوق الشركة.",
     "category": {
       "food_beverage": "أغذية ومشروبات",
       "transport": "مواصلات",
@@ -103,15 +119,31 @@
       "other": "أخرى"
     }
   },
+  "expenses": {
+    "empty_title": "لا توجد مصروفات بعد",
+    "empty_body": "المصروفات التي تسجلها ستظهر هنا.",
+    "empty_cta": "سجّل أول مصروف"
+  },
   "autocomplete": {
-    "no_results": "لا توجد نتائج مطابقة"
+    "no_results": "لا توجد نتائج"
   },
   "settings": {
+    "appearance": "المظهر",
+    "theme_light": "فاتح",
+    "theme_dark": "داكن",
+    "theme_system": "النظام",
+    "account": "الحساب",
+    "logout": "تسجيل الخروج",
+    "logout_confirm": "هل أنت متأكد أنك تريد تسجيل الخروج؟",
     "event_log": "سجل الأحداث",
-    "clear_logs": "مسح",
+    "event_log_expand": "إظهار سجل الأحداث",
+    "event_log_collapse": "إخفاء سجل الأحداث",
+    "event_log_description": "سجلات تقنية — شاركها مع المسؤول إذا حدثت مشكلة.",
+    "clear_logs": "مسح السجل",
     "no_logs": "لا توجد أحداث مسجلة بعد"
   },
   "sync": {
+    "status": "حالة المزامنة",
     "status_online": "متصل",
     "status_offline": "غير متصل",
     "sync_now": "مزامنة الآن",
@@ -119,8 +151,14 @@
     "last_synced_at": "آخر مزامنة في {{time}}",
     "last_synced_never": "لم يتم المزامنة مسبقاً",
     "pending_count": "{{count}} في الانتظار",
-    "permanently_failed_count": "{{count}} فشل",
-    "error_auth_expired": "انتهت الجلسة. يرجى تسجيل الدخول مرة أخرى.",
-    "error_missing_blob": "ملف الصوت مفقود. يرجى إعادة التسجيل."
+    "synced_count": "{{count}} تمت مزامنتها",
+    "permanently_failed_count": "{{count}} تحتاج مراجعة",
+    "error_auth_expired": "تم تسجيل خروجك. أدخل رقمك للمتابعة.",
+    "error_missing_blob": "لم يُعثر على التسجيل. يرجى إعادة تسجيل هذا المصروف.",
+    "expense_status_draft": "مسودة",
+    "expense_status_synced": "تمت المزامنة",
+    "expense_status_pending_sync": "في انتظار المزامنة",
+    "expense_status_error": "خطأ في المزامنة",
+    "expense_status_permanently_failed": "فشل — يحتاج مراجعة"
   }
 }

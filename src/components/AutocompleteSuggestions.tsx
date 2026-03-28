@@ -16,7 +16,7 @@ export function AutocompleteSuggestions({
 
   if (suggestions.length === 0) {
     return (
-      <p className="text-sm text-gray-500 py-2 px-4">
+      <p className="text-sm text-content-secondary py-2 ps-4 pe-4">
         {t('autocomplete.no_results')}
       </p>
     );
@@ -26,21 +26,20 @@ export function AutocompleteSuggestions({
     <ul
       role="listbox"
       aria-controls={fieldId}
-      className="border border-gray-200 rounded-lg mt-1 max-h-48 overflow-y-auto shadow-sm"
+      className="border border-border-default rounded-lg mt-1 max-h-48 overflow-y-auto shadow-sm bg-surface-elevated"
     >
       {suggestions.map((entry) => (
         <li
           key={entry.id}
           role="option"
           onClick={() => onSelect(entry)}
-          className="px-4 py-3 hover:bg-gray-100 cursor-pointer transition-colors border-b border-gray-100 last:border-b-0"
-          style={{ minHeight: '44px' }}
+          className="min-h-11 ps-4 pe-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer transition-ui border-b border-border-default last:border-b-0"
         >
-          <div className="font-medium text-gray-900">
+          <div className="font-medium text-content-primary">
             {entry.canonical_value}
           </div>
           {entry.usage_count > 0 && (
-            <div className="text-xs text-gray-500 mt-1">
+            <div className="text-xs text-content-secondary mt-1">
               {t('common.used_times', { count: entry.usage_count })}
             </div>
           )}

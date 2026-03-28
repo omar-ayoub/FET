@@ -19,7 +19,9 @@ class ExtractRequest(BaseModel):
 
 class ExtractionResult(BaseModel):
     amount: float = Field(..., gt=0)
-    vendor: str = Field(..., min_length=1)
+    # Vendor is intentionally optional — when the speaker describes WHAT they bought
+    # but not WHERE, the AI must return null rather than hallucinate a product name.
+    vendor: str | None = None
     category: Literal[
         "Food & Beverage",
         "Transport",
@@ -32,6 +34,7 @@ class ExtractionResult(BaseModel):
     ]
     project: str | None = None
     notes: str | None = None
+    paid_with_personal_funds: bool = False
 
 
 class ProcessResponse(BaseModel):
