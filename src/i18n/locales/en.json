@@ -122,7 +122,9 @@
   "expenses": {
     "empty_title": "No expenses yet",
     "empty_body": "Your recorded expenses appear here.",
-    "empty_cta": "Record your first expense"
+    "empty_cta": "Record your first expense",
+    "legend_title": "Status colors",
+    "legend_dismiss": "Got it"
   },
   "autocomplete": {
     "no_results": "No matches found"
@@ -140,7 +142,10 @@
     "event_log_collapse": "Hide Event Log",
     "event_log_description": "Technical logs — share with your admin if something goes wrong.",
     "clear_logs": "Clear Logs",
-    "no_logs": "No events recorded yet"
+    "no_logs": "No events recorded yet",
+    "expenses_display": "Expenses Display",
+    "show_status_labels": "Show status labels",
+    "show_status_labels_hint": "Show status text on each expense card"
   },
   "sync": {
     "status": "Sync status",

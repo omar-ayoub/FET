@@ -52,12 +52,23 @@ const THEME_OPTIONS = [
   { value: 'system' as const, labelKey: 'settings.theme_system', Icon: SystemIcon },
 ];
 
+const SHOW_LABELS_KEY = 'pillars-show-status-labels';
+
 export function SettingsPage() {
   const { t } = useTranslation();
   const { employee, logout } = useAuth();
   const { theme, setTheme } = useTheme();
   const entries = useLogger();
   const [showLogs, setShowLogs] = useState(false);
+  const [showStatusLabels, setShowStatusLabels] = useState(
+    () => localStorage.getItem(SHOW_LABELS_KEY) !== 'false'
+  );
+
+  const toggleStatusLabels = () => {
+    const next = !showStatusLabels;
+    localStorage.setItem(SHOW_LABELS_KEY, next ? 'true' : 'false');
+    setShowStatusLabels(next);
+  };
 
   const handleLogout = () => {
     if (window.confirm(t('settings.logout_confirm'))) {
@@ -113,6 +124,42 @@ export function SettingsPage() {
           </div>
         </section>
       )}
+
+      {/* Expenses Display */}
+      <section>
+        <p className="text-xs font-semibold uppercase tracking-wider text-content-secondary mb-2 ps-1">
+          {t('settings.expenses_display')}
+        </p>
+        <div className="bg-surface-elevated rounded-xl border border-border-default divide-y divide-border-default">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={showStatusLabels}
+            onClick={toggleStatusLabels}
+            className="w-full flex items-center justify-between py-3 ps-4 pe-4 focus-ring rounded-xl"
+          >
+            <div className="text-start">
+              <div className="text-sm font-medium text-content-primary">
+                {t('settings.show_status_labels')}
+              </div>
+              <div className="text-xs text-content-secondary mt-0.5">
+                {t('settings.show_status_labels_hint')}
+              </div>
+            </div>
+            <div
+              className={`ms-4 flex-shrink-0 w-11 h-6 rounded-full transition-colors duration-200 ${
+                showStatusLabels ? 'bg-primary-600' : 'bg-gray-300 dark:bg-gray-600'
+              }`}
+            >
+              <div
+                className={`w-5 h-5 rounded-full bg-white shadow-sm mt-0.5 transition-transform duration-200 ${
+                  showStatusLabels ? 'translate-x-5 ms-0.5' : 'translate-x-0.5'
+                }`}
+              />
+            </div>
+          </button>
+        </div>
+      </section>
 
       {/* Event Log */}
       <section>

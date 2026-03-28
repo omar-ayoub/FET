@@ -122,7 +122,9 @@
   "expenses": {
     "empty_title": "لا توجد مصروفات بعد",
     "empty_body": "المصروفات التي تسجلها ستظهر هنا.",
-    "empty_cta": "سجّل أول مصروف"
+    "empty_cta": "سجّل أول مصروف",
+    "legend_title": "دلالة الألوان",
+    "legend_dismiss": "فهمت"
   },
   "autocomplete": {
     "no_results": "لا توجد نتائج"
@@ -140,7 +142,10 @@
     "event_log_collapse": "إخفاء سجل الأحداث",
     "event_log_description": "سجلات تقنية — شاركها مع المسؤول إذا حدثت مشكلة.",
     "clear_logs": "مسح السجل",
-    "no_logs": "لا توجد أحداث مسجلة بعد"
+    "no_logs": "لا توجد أحداث مسجلة بعد",
+    "expenses_display": "عرض المصروفات",
+    "show_status_labels": "عرض تسميات الحالة",
+    "show_status_labels_hint": "إظهار نص الحالة على كل بطاقة مصروف"
   },
   "sync": {
     "status": "حالة المزامنة",
