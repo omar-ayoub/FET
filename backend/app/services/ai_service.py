@@ -11,23 +11,21 @@ import structlog
 
 from app.config import settings
 from app.ai_pricing import AIModel, calculate_cost
+from app.prompts import (
+    ALLOWED_CATEGORIES,
+    KNOWN_VENDORS_HEADER,
+    KNOWN_ENTITIES_HEADER,
+    PAST_CORRECTIONS_HEADER,
+    TRANSCRIPTION_HINT,
+    render_extraction_system,
+    render_retry_prefix,
+)
 from app.schemas.ai import ExtractionResult, ProcessResponse
 from app.services.audio import NormalizationService
 
 logger = structlog.get_logger(__name__)
 
 _openai_client = AsyncOpenAI(api_key=settings.openai_api_key, max_retries=settings.openai_max_retries)
-
-ALLOWED_CATEGORIES = [
-    "Food & Beverage",
-    "Transport",
-    "Supplies",
-    "Venue",
-    "Equipment",
-    "Printing",
-    "Staff",
-    "Other",
-]
 
 # ── Arabic text utilities ─────────────────────────────────────────────────────
 
@@ -176,11 +174,7 @@ async def transcribe(
             model="gpt-4o-mini-transcribe",
             file=(filename, file_bytes),
             language="ar",
-            prompt=(
-                "هذا تسجيل صوتي لمصاريف شركة بالعامية المصرية. "
-                "قد يذكر المتحدث مبالغ مالية، أماكن تسوق، وأصناف مشتريات. "
-                "This is Egyptian Arabic dialect for expense recording."
-            ),
+            prompt=TRANSCRIPTION_HINT,
         )
 
         # Capture actual token usage returned by the API (may be None on older SDK)
@@ -295,13 +289,7 @@ async def extract(transcription: str, db: AsyncSession, *, employee_id: int | No
         retry_messages = [
             {
                 "role": messages[0]["role"],
-                "content": (
-                    "Your previous response was missing required fields. "
-                    f"Missing: {', '.join(missing)}. "
-                    "Respond only with valid JSON. vendor may be null if no store was mentioned. "
-                    "Required: amount (number > 0), category (from the allowed list).\n\n"
-                    + messages[0]["content"]
-                ),
+                "content": render_retry_prefix(missing) + messages[0]["content"],
             },
             messages[1],
         ]
@@ -479,55 +467,11 @@ def build_extraction_prompt(transcription: str, corrections: list, glossary: lis
     vendor_entries = [g for g in glossary if g.get("field_name") == "vendor"]
     known_vendors = [g.get("canonical_value", "") for g in vendor_entries if g.get("canonical_value")]
 
-    system_prompt = (
-        "You are an Egyptian Arabic expense extraction assistant for a field expense tracking app.\n\n"
-
-        "── CRITICAL: VENDOR vs PRODUCT DISTINCTION ──────────────────────────────\n"
-        "vendor = the STORE or PERSON who received the money.\n"
-        "        Examples: Carrefour, Metro, Spinneys, a supplier's name, a taxi service.\n"
-        "product = WHAT was bought (paper, coffee, chairs, printing). NEVER put in vendor field.\n"
-        "Rule: if the speaker says WHAT they bought but NOT WHERE → vendor must be null.\n\n"
-
-        "── WHEN VENDOR IS NULL (no store mentioned) ─────────────────────────────\n"
-        "• 'اشتريت ورق بخمسمية' → vendor=null  (bought paper, store unknown)\n"
-        "• 'دفعت بميت جنيه على أكل' → vendor=null  (spent 100 on food, no place named)\n"
-        "• 'اشتريت كراسي بألفين' → vendor=null  (bought chairs, no store)\n"
-        "• 'طبعت ورق بخمسة وعشرين' → vendor=null  (printed paper, no shop named)\n\n"
-
-        "── WHEN VENDOR IS KNOWN ─────────────────────────────────────────────────\n"
-        "• 'دفعت ٣٠٠ في كارفور' → vendor='Carrefour'\n"
-        "• 'كريم أخد ١٥٠' → vendor='Careem'\n"
-        "• 'فاتورة المطعم ٢٠٠' → vendor='المطعم'\n"
-        "• 'اشتريت من سبينس بضاعة بـ٥٠٠' → vendor='Spinneys'\n"
-        "• 'أبو حسن أخد ٨٠ جنيه' → vendor='أبو حسن'\n\n"
-
-        "── PAID WITH PERSONAL FUNDS ─────────────────────────────────────────────\n"
-        "Set paid_with_personal_funds=true when you hear:\n"
-        "'من جيبي', 'من فلوسي', 'من عندي', 'دفعت من جيبي', 'فلوسي الخاصة',\n"
-        "'ماكنش معايا فلوس الشركة', 'ماعندناش كاش', 'من حسابي الخاص'\n\n"
-
-        "── EGYPTIAN ARABIC NUMBER WORDS ─────────────────────────────────────────\n"
-        "بخمسمية/خمسمية=500  بميت/بمية/ميت=100  بألف=1000  بتلتميت=300\n"
-        "بأربعميت=400  باتنين ألف=2000  بخمسة وعشرين=25  بعشرة=10\n\n"
-
-        f"Allowed categories: {', '.join(ALLOWED_CATEGORIES)}.\n\n"
-
-        "Return ONLY valid JSON:\n"
-        "{\n"
-        '  "amount": number (required, > 0),\n'
-        '  "vendor": string or null (null when no store mentioned),\n'
-        '  "category": one of the allowed categories (required),\n'
-        '  "project": string or null,\n'
-        '  "notes": string or null,\n'
-        '  "paid_with_personal_funds": boolean\n'
-        "}"
-    )
+    system_prompt = render_extraction_system()
 
     if known_vendors:
-        vendor_hint = "\n\n── KNOWN VENDORS IN THIS ORGANIZATION ───────────────────────────────────\n"
-        vendor_hint += "Prefer these exact spellings when you detect them:\n"
-        vendor_hint += "\n".join(f"• {v}" for v in known_vendors[:20])
-        system_prompt += vendor_hint
+        system_prompt += KNOWN_VENDORS_HEADER
+        system_prompt += "\n".join(f"• {v}" for v in known_vendors[:20])
 
     # Inject corrections and glossary context within token budget
     sorted_corrections = sorted(corrections, key=lambda x: x.get("frequency", 0), reverse=True)
@@ -561,11 +505,11 @@ def build_extraction_prompt(transcription: str, corrections: list, glossary: lis
             break
 
     if kept_corrections:
-        system_prompt += "\n\n── PAST CORRECTIONS (apply these) ──────────────────────────────────────\n"
+        system_prompt += PAST_CORRECTIONS_HEADER
         system_prompt += "\n".join(serialize_correction(c) for c in kept_corrections)
 
     if kept_glossary:
-        system_prompt += "\n\n── KNOWN ENTITIES (canonical names to prefer) ───────────────────────────\n"
+        system_prompt += KNOWN_ENTITIES_HEADER
         system_prompt += "\n".join(serialize_glossary(g) for g in kept_glossary)
 
     return [

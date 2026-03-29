@@ -38,6 +38,9 @@ async def log_usage(
         total_tokens=total,
         estimated_cost_usd=cost,
     )
+    if db is None:
+        return record
+
     try:
         db.add(record)
         await db.flush()
@@ -52,7 +55,8 @@ async def log_usage(
         )
     except Exception as exc:
         logger.warning("ai_usage_log_failed", error=str(exc), model=model.value, operation=operation)
-        await db.rollback()
+        if db is not None:
+            await db.rollback()
 
     return record
 
