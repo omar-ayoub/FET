@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
+import { useClientConfig } from '../contexts/ClientConfigContext';
 import { detectBestMimeType } from '../utils/mimeDetection';
 import { updateExpense } from '../db/expenses';
 
@@ -32,6 +33,7 @@ interface UseVoiceRecorderReturn {
 export function useVoiceRecorder({
   expenseDeviceUuid,
 }: UseVoiceRecorderOptions): UseVoiceRecorderReturn {
+  const { max_recording_duration_seconds } = useClientConfig();
   const [state, setState] = useState<RecordingState>('idle');
   const [permission, setPermission] = useState<PermissionState>('prompt');
   const [duration, setDuration] = useState(0);
@@ -193,7 +195,7 @@ export function useVoiceRecorder({
         const elapsed = Math.floor((Date.now() - recordingStartTimeRef.current) / 1000);
         setDuration(elapsed);
 
-        if (elapsed >= 300) {
+        if (elapsed >= max_recording_duration_seconds) {
           stopRecording();
           setError('recorder.max_duration_reached');
         }
@@ -206,7 +208,7 @@ export function useVoiceRecorder({
       setError('recorder.error.unsupported');
       setState('idle');
     }
-  }, [expenseDeviceUuid, requestPermission]);
+  }, [expenseDeviceUuid, requestPermission, max_recording_duration_seconds]);
 
   const stopRecording = useCallback(() => {
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {

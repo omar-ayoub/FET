@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/database';
+import { useClientConfig } from '../contexts/ClientConfigContext';
 import { formatCurrency } from '../utils/formatCurrency';
 import type { ExpenseStatus, LocalExpense } from '../db/types';
 
@@ -20,11 +21,13 @@ const LEGEND_ITEMS: { status: ExpenseStatus; dot: string }[] = [
 export function ExpensesPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const { status_labels_default } = useClientConfig();
 
   const [showLegend, setShowLegend] = useState(
     () => !localStorage.getItem(LEGEND_SEEN_KEY)
   );
-  const showLabels = localStorage.getItem(SHOW_LABELS_KEY) !== 'false';
+  const stored = localStorage.getItem(SHOW_LABELS_KEY);
+  const showLabels = stored !== null ? stored !== 'false' : status_labels_default;
 
   const expenses = useLiveQuery(() =>
     db.expenses.orderBy('created_at').reverse().toArray()

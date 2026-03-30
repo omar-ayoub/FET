@@ -9,6 +9,16 @@ export default defineConfig({
       '/api': 'http://localhost:8000',
       '/auth': 'http://localhost:8000',
       '/health': 'http://localhost:8000',
+      '/admin': {
+        target: 'http://localhost:8000',
+        bypass(req) {
+          // Only proxy XHR/fetch requests to the backend; let HTML navigation fall through to the SPA
+          const accept = req.headers['accept'] || '';
+          if (accept.includes('text/html')) {
+            return req.url;
+          }
+        },
+      },
     },
   },
   plugins: [

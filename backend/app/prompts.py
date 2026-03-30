@@ -25,8 +25,9 @@ EDITING GUIDE
                              context (known vendors, corrections, glossary).
                              Change the header wording here if needed.
 
-Future: these constants will be stored as rows in a `prompt_versions` table
-so the admin panel can edit and activate prompt versions without a deploy.
+Admin-editable: these constants serve as defaults. When the admin dashboard
+is active, runtime values are stored in the app_config table and read via
+get_prompt_async(). The hardcoded values here are used as fallbacks.
 """
 
 # Canonical expense categories shared between the prompt and the extraction service.
@@ -153,3 +154,31 @@ def render_extraction_system(allowed_categories: list[str] | None = None) -> str
 def render_retry_prefix(missing_fields: list[str]) -> str:
     """Return the retry prefix with the missing field names interpolated."""
     return EXTRACTION_RETRY_PREFIX.format(missing_fields=", ".join(missing_fields))
+
+
+# ── Config-aware async getters ──────────────────────────────────────────────
+# These read from ConfigService (app_config table) with hardcoded fallback.
+# Used by ai_service.py to allow admin-edited prompts.
+
+async def get_prompt_async(key: str, default: str, db=None) -> str:
+    """Get a prompt value from config DB, falling back to hardcoded default."""
+    if db is None:
+        return default
+    try:
+        from app.services.config_service import get_config
+        value = await get_config(db, key, default)
+        return str(value) if value is not None else default
+    except Exception:
+        return default
+
+
+async def get_categories_async(db=None) -> list[str]:
+    """Get the allowed categories list from config DB, falling back to hardcoded."""
+    if db is None:
+        return ALLOWED_CATEGORIES
+    try:
+        from app.services.config_service import get_config
+        value = await get_config(db, "ai.allowed_categories", ALLOWED_CATEGORIES)
+        return value if isinstance(value, list) else ALLOWED_CATEGORIES
+    except Exception:
+        return ALLOWED_CATEGORIES

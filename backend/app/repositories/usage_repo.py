@@ -96,3 +96,85 @@ async def get_usage_summary(db: AsyncSession) -> list[dict]:
         .order_by(func.sum(AIUsageLog.estimated_cost_usd).desc())
     )
     return [row._asdict() for row in rows]
+
+
+async def get_usage_by_operation(db: AsyncSession) -> list[dict]:
+    """Aggregate usage by operation type (transcription, extraction, etc.)."""
+    rows = await db.execute(
+        select(
+            AIUsageLog.operation,
+            func.count(AIUsageLog.id).label("call_count"),
+            func.sum(AIUsageLog.input_tokens).label("total_input_tokens"),
+            func.sum(AIUsageLog.output_tokens).label("total_output_tokens"),
+            func.sum(AIUsageLog.total_tokens).label("total_tokens"),
+            func.sum(AIUsageLog.estimated_cost_usd).label("total_cost_usd"),
+        )
+        .group_by(AIUsageLog.operation)
+        .order_by(func.sum(AIUsageLog.estimated_cost_usd).desc())
+    )
+    return [row._asdict() for row in rows]
+
+
+async def get_usage_timeseries(
+    db: AsyncSession,
+    *,
+    granularity: str = "day",
+    date_from: str | None = None,
+    date_to: str | None = None,
+) -> list[dict]:
+    """Aggregate usage by time period.
+
+    granularity: 'day', 'week', or 'month'
+    """
+    from sqlalchemy import cast, Date, text
+
+    if granularity == "week":
+        period_expr = func.date_trunc("week", AIUsageLog.created_at)
+    elif granularity == "month":
+        period_expr = func.date_trunc("month", AIUsageLog.created_at)
+    else:
+        period_expr = func.date_trunc("day", AIUsageLog.created_at)
+
+    stmt = select(
+        period_expr.label("period"),
+        func.count(AIUsageLog.id).label("call_count"),
+        func.sum(AIUsageLog.total_tokens).label("total_tokens"),
+        func.sum(AIUsageLog.estimated_cost_usd).label("total_cost_usd"),
+    ).group_by("period").order_by("period")
+
+    if date_from:
+        stmt = stmt.where(AIUsageLog.created_at >= date_from)
+    if date_to:
+        stmt = stmt.where(AIUsageLog.created_at <= date_to)
+
+    rows = await db.execute(stmt)
+    return [
+        {
+            "period": row.period.isoformat() if row.period else None,
+            "call_count": row.call_count,
+            "total_tokens": row.total_tokens,
+            "total_cost_usd": float(row.total_cost_usd or 0),
+        }
+        for row in rows
+    ]
+
+
+async def get_usage_totals(db: AsyncSession) -> dict:
+    """Grand totals across all usage."""
+    result = await db.execute(
+        select(
+            func.count(AIUsageLog.id).label("total_calls"),
+            func.coalesce(func.sum(AIUsageLog.input_tokens), 0).label("total_input_tokens"),
+            func.coalesce(func.sum(AIUsageLog.output_tokens), 0).label("total_output_tokens"),
+            func.coalesce(func.sum(AIUsageLog.total_tokens), 0).label("total_tokens"),
+            func.coalesce(func.sum(AIUsageLog.estimated_cost_usd), 0.0).label("total_cost_usd"),
+        )
+    )
+    row = result.one()
+    return {
+        "total_calls": row.total_calls,
+        "total_input_tokens": row.total_input_tokens,
+        "total_output_tokens": row.total_output_tokens,
+        "total_tokens": row.total_tokens,
+        "total_cost_usd": float(row.total_cost_usd),
+    }

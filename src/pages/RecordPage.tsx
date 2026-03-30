@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
+import { useClientConfig } from '../contexts/ClientConfigContext';
 import { useVoiceRecorder } from '../hooks/useVoiceRecorder';
 import { useTranscription } from '../hooks/useTranscription';
 import { useHealthPoller } from '../hooks/useHealthPoller';
@@ -18,6 +19,7 @@ export function RecordPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { employee } = useAuth();
+  const { camera_capture_enabled } = useClientConfig();
   const [searchParams] = useSearchParams();
   const [expenseDeviceUuid, setExpenseDeviceUuid] = useState<string | null>(null);
   const transcriptionAttemptedRef = useRef(false);
@@ -293,7 +295,7 @@ export function RecordPage() {
         </>
       )}
 
-      {expenseDeviceUuid && (
+      {camera_capture_enabled && expenseDeviceUuid && (
         <div className="mt-12 border-t border-border-default pt-8 w-full text-start">
           <CameraCapture expenseDeviceUuid={expenseDeviceUuid} />
         </div>

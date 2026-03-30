@@ -1,8 +1,8 @@
 import { db } from './database';
 
-export async function purgeOldSyncedExpenses(): Promise<number> {
+export async function purgeOldSyncedExpenses(purgeDays = 30): Promise<number> {
   const cutoff = new Date();
-  cutoff.setDate(cutoff.getDate() - 30);
+  cutoff.setDate(cutoff.getDate() - purgeDays);
 
   return await db.expenses
     .where('synced_at')
@@ -11,12 +11,12 @@ export async function purgeOldSyncedExpenses(): Promise<number> {
     .delete();
 }
 
-export function startAutoPurge(): () => void {
+export function startAutoPurge(purgeDays = 30): () => void {
   const PURGE_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
   const purge = async () => {
     try {
-      const count = await purgeOldSyncedExpenses();
+      const count = await purgeOldSyncedExpenses(purgeDays);
       if (count > 0) {
         console.log(
           JSON.stringify({

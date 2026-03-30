@@ -13,11 +13,13 @@ from app.config import settings
 from app.ai_pricing import AIModel, calculate_cost
 from app.prompts import (
     ALLOWED_CATEGORIES,
+    EXTRACTION_SYSTEM,
     KNOWN_VENDORS_HEADER,
     KNOWN_ENTITIES_HEADER,
     PAST_CORRECTIONS_HEADER,
     TRANSCRIPTION_HINT,
-    render_extraction_system,
+    get_categories_async,
+    get_prompt_async,
     render_retry_prefix,
 )
 from app.schemas.ai import ExtractionResult, ProcessResponse
@@ -169,12 +171,15 @@ async def transcribe(
     start_time = time.time()
     logger.info("transcription_started", filename=filename, file_size_bytes=len(file_bytes))
 
+    # Read transcription hint from admin config (falls back to hardcoded)
+    hint = await get_prompt_async("prompt.transcription_hint", TRANSCRIPTION_HINT, db=db)
+
     try:
         response = await _openai_client.audio.transcriptions.create(
             model="gpt-4o-mini-transcribe",
             file=(filename, file_bytes),
             language="ar",
-            prompt=TRANSCRIPTION_HINT,
+            prompt=hint,
         )
 
         # Capture actual token usage returned by the API (may be None on older SDK)
@@ -214,11 +219,12 @@ async def transcribe(
 
 # ── Extraction ────────────────────────────────────────────────────────────────
 
-def map_category(raw: str) -> str:
-    for category in ALLOWED_CATEGORIES:
+def map_category(raw: str, categories: list[str] | None = None) -> str:
+    cats = categories or ALLOWED_CATEGORIES
+    for category in cats:
         if raw == category:
             return category
-    for category in ALLOWED_CATEGORIES:
+    for category in cats:
         if raw.lower() == category.lower():
             return category
     return "Other"
@@ -236,6 +242,9 @@ async def extract(transcription: str, db: AsyncSession, *, employee_id: int | No
     corrections = await get_top_corrections(db)
     glossary = await get_top_glossary_entries(db)
 
+    # Read categories from admin config (falls back to hardcoded)
+    categories = await get_categories_async(db=db)
+
     context_tokens = estimate_tokens(
         "\n".join([str(c) for c in corrections] + [str(g) for g in glossary])
     )
@@ -247,7 +256,7 @@ async def extract(transcription: str, db: AsyncSession, *, employee_id: int | No
         context_tokens=context_tokens,
     )
 
-    messages = build_extraction_prompt(transcription, corrections, glossary)
+    messages = await build_extraction_prompt(transcription, corrections, glossary, db=db)
 
     # Only amount and category are truly required; vendor is optional
     required_fields = ["amount", "category"]
@@ -336,7 +345,7 @@ async def extract(transcription: str, db: AsyncSession, *, employee_id: int | No
 
     amount = float(data["amount"])
     raw_vendor: str | None = data.get("vendor") or None
-    category = map_category(str(data["category"]))
+    category = map_category(str(data["category"]), categories)
     project: str | None = str(data["project"]).strip() or None if data.get("project") else None
     notes: str | None = str(data["notes"]).strip() or None if data.get("notes") else None
     paid_personal: bool = bool(data.get("paid_with_personal_funds", False))
@@ -460,17 +469,24 @@ async def process(file_bytes: bytes, filename: str, db: AsyncSession, *, employe
 
 # ── Prompt builder ────────────────────────────────────────────────────────────
 
-def build_extraction_prompt(transcription: str, corrections: list, glossary: list) -> list:
+async def build_extraction_prompt(transcription: str, corrections: list, glossary: list, *, db=None) -> list:
     TOKEN_BUDGET = 1500
 
     # Build vendor list from glossary for contextual hint in prompt
     vendor_entries = [g for g in glossary if g.get("field_name") == "vendor"]
     known_vendors = [g.get("canonical_value", "") for g in vendor_entries if g.get("canonical_value")]
 
-    system_prompt = render_extraction_system()
+    # Read configurable prompts from admin config
+    categories = await get_categories_async(db=db)
+    extraction_system = await get_prompt_async("prompt.extraction_system", EXTRACTION_SYSTEM, db=db)
+    vendors_header = await get_prompt_async("prompt.known_vendors_header", KNOWN_VENDORS_HEADER, db=db)
+    corrections_header = await get_prompt_async("prompt.past_corrections_header", PAST_CORRECTIONS_HEADER, db=db)
+    entities_header = await get_prompt_async("prompt.known_entities_header", KNOWN_ENTITIES_HEADER, db=db)
+
+    system_prompt = extraction_system.format(allowed_categories=", ".join(categories))
 
     if known_vendors:
-        system_prompt += KNOWN_VENDORS_HEADER
+        system_prompt += vendors_header
         system_prompt += "\n".join(f"• {v}" for v in known_vendors[:20])
 
     # Inject corrections and glossary context within token budget
@@ -505,11 +521,11 @@ def build_extraction_prompt(transcription: str, corrections: list, glossary: lis
             break
 
     if kept_corrections:
-        system_prompt += PAST_CORRECTIONS_HEADER
+        system_prompt += corrections_header
         system_prompt += "\n".join(serialize_correction(c) for c in kept_corrections)
 
     if kept_glossary:
-        system_prompt += KNOWN_ENTITIES_HEADER
+        system_prompt += entities_header
         system_prompt += "\n".join(serialize_glossary(g) for g in kept_glossary)
 
     return [

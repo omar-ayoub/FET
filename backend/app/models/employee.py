@@ -11,6 +11,8 @@ class Employee(Base, TimestampMixin):
     pin_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     name: Mapped[str] = mapped_column(String(100), nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=sa_text("true"))
+    is_admin: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=sa_text("false"))
+    admin_password_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
 
     expenses: Mapped[list["Expense"]] = relationship(
         "Expense", back_populates="employee"

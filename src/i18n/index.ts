@@ -2,6 +2,8 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import arTranslations from './locales/ar.json';
 import enTranslations from './locales/en.json';
+import adminEnTranslations from '../admin/i18n/admin-en.json';
+import adminArTranslations from '../admin/i18n/admin-ar.json';
 
 const LANG_KEY = 'pillars-lang';
 
@@ -42,8 +44,8 @@ i18n
       },
     },
     resources: {
-      ar: { translation: arTranslations },
-      en: { translation: enTranslations },
+      ar: { translation: { ...arTranslations, ...adminArTranslations } },
+      en: { translation: { ...enTranslations, ...adminEnTranslations } },
     },
   });
 

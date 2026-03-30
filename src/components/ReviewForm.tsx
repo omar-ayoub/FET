@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { db } from '../db/database';
+import { useClientConfig } from '../contexts/ClientConfigContext';
 import { useDiffEngine } from '../hooks/useDiffEngine';
 import { AutocompleteSuggestions } from './AutocompleteSuggestions';
 import type { LocalExpense, LocalGlossaryEntry } from '../db/types';
@@ -15,6 +16,7 @@ const OWN_MONEY_HINT_KEY = 'pillars-own-money-hint-seen';
 
 export function ReviewForm({ expense, onConfirmed, onCancel }: ReviewFormProps) {
   const { t } = useTranslation();
+  const clientConfig = useClientConfig();
   const { captureCorrections } = useDiffEngine();
 
   const [amount, setAmount] = useState<string>('');
@@ -182,16 +184,9 @@ export function ReviewForm({ expense, onConfirmed, onCancel }: ReviewFormProps) 
     setTimeout(() => onConfirmed(expense.device_uuid), 850);
   };
 
-  const categories = [
-    { value: 'food_beverage', label: t('review.category.food_beverage') },
-    { value: 'transport',     label: t('review.category.transport') },
-    { value: 'supplies',      label: t('review.category.supplies') },
-    { value: 'venue',         label: t('review.category.venue') },
-    { value: 'equipment',     label: t('review.category.equipment') },
-    { value: 'printing',      label: t('review.category.printing') },
-    { value: 'staff',         label: t('review.category.staff') },
-    { value: 'other',         label: t('review.category.other') },
-  ].sort((a, b) => (categoryUsage[b.value] || 0) - (categoryUsage[a.value] || 0));
+  const categories = clientConfig.allowed_categories
+    .map((value) => ({ value, label: t(`review.category.${value}`, value) }))
+    .sort((a, b) => (categoryUsage[b.value] || 0) - (categoryUsage[a.value] || 0));
 
   return (
     <>
@@ -260,8 +255,8 @@ export function ReviewForm({ expense, onConfirmed, onCancel }: ReviewFormProps) 
             />
           </div>
 
-          {/* Own money toggle */}
-          <div>
+          {/* Own money toggle — hidden when disabled via admin config */}
+          {clientConfig.own_money_toggle_enabled && <div>
             <button
               type="button"
               onClick={() => { setUserHasEdited(true); setPaidWithPersonalFunds(!paidWithPersonalFunds); }}
@@ -311,7 +306,7 @@ export function ReviewForm({ expense, onConfirmed, onCancel }: ReviewFormProps) 
                 </button>
               </div>
             )}
-          </div>
+          </div>}
         </div>
 
         {/* ── Group 2: Purchase identity ────────────── */}

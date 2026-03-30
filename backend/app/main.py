@@ -12,7 +12,8 @@ from app.config import settings
 from app.database import create_db_engine, get_session_maker, close_db_engine
 from app.dependencies.rate_limit import limiter
 from app.logging_config import setup_logging
-from app.routers import ai, audio, auth, health, expenses, corrections, glossary
+from app.routers import ai, audio, auth, health, expenses, corrections, glossary, config_public
+from app.routers.admin import router as admin_router
 from app.schemas.audio import NormalizationErrorResponse
 from app.services.health import HealthService
 
@@ -127,6 +128,8 @@ def create_app() -> FastAPI:
     app.include_router(expenses.router)
     app.include_router(corrections.router)
     app.include_router(glossary.router)
+    app.include_router(config_public.router)
+    app.include_router(admin_router)
 
     return app
 

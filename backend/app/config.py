@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     database_url: str
     secret_key: str
     jwt_expiry_hours: int = 8
+    admin_jwt_expiry_hours: int = 4
     db_pool_size: int = 5
     db_max_overflow: int = 15
     log_level: str = "INFO"

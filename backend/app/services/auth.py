@@ -51,14 +51,19 @@ class AuthService:
         )
         return None
 
-    def create_token(self, employee: Employee) -> str:
-        """Create JWT token for authenticated employee."""
+    def create_token(self, employee: Employee, *, admin: bool = False) -> str:
+        """Create JWT token for authenticated employee.
+
+        When admin=True, uses the shorter admin_jwt_expiry_hours and sets is_admin claim.
+        """
         now = datetime.now(timezone.utc)
-        expiry = now + timedelta(hours=settings.jwt_expiry_hours)
+        expiry_hours = settings.admin_jwt_expiry_hours if admin else settings.jwt_expiry_hours
+        expiry = now + timedelta(hours=expiry_hours)
 
         payload = {
             "sub": str(employee.id),
             "name": employee.name,
+            "is_admin": admin,
             "iat": int(now.timestamp()),
             "exp": int(expiry.timestamp()),
         }

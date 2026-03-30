@@ -51,3 +51,15 @@ async def get_current_employee(
 
     request.state.employee = employee
     return employee
+
+
+async def get_current_admin(
+    employee: Employee = Depends(get_current_employee),
+) -> Employee:
+    """FastAPI dependency that requires the authenticated employee to be an admin."""
+    if not employee.is_admin:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin access required",
+        )
+    return employee
