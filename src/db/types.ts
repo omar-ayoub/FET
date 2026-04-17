@@ -3,6 +3,7 @@ export type ExpenseStatus = 'draft' | 'pending_sync' | 'synced' | 'error' | 'per
 export interface AIExtractionSnapshot {
   amount: number | null;
   vendor: string | null;
+  description: string | null;
   category: string | null;
   project: string | null;
   notes: string | null;
@@ -92,6 +93,8 @@ export interface UpdateExpenseInput {
   audio_mime_type?: string | null;
   image_blob?: Blob | null;
   extracted_data?: ExtractedExpense | null;
+  ai_extraction?: AIExtractionSnapshot | null;
+  raw_transcription?: string | null;
 }
 
 export interface CreateCorrectionInput {

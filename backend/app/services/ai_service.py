@@ -157,6 +157,28 @@ def clean_vendor(raw_vendor: str | None, glossary: list) -> str | None:
     return raw_vendor.strip()
 
 
+# ── Prompt-echo detection ─────────────────────────────────────────────────────
+#
+# Whisper occasionally returns the hint prompt instead of the actual speech
+# when audio is silent, too quiet, or unclear. These phrases are exclusive
+# to our hint — a genuine expense recording would never contain them.
+_HINT_SIGNATURES = [
+    "مصاريف شركة",
+    "تسجيل صوتي لمصاريف",
+    "العامية المصرية",
+    "أماكن تسوق",
+    "Egyptian Arabic dialect",
+]
+
+
+def _is_prompt_echo(transcription: str) -> bool:
+    """Return True if Whisper echoed our hint prompt instead of transcribing speech."""
+    for phrase in _HINT_SIGNATURES:
+        if phrase in transcription:
+            return True
+    return False
+
+
 # ── Transcription ─────────────────────────────────────────────────────────────
 
 async def transcribe(
@@ -208,7 +230,19 @@ async def transcribe(
                 output_tokens=output_tokens,
             )
 
-        return response.text
+        transcription = response.text.strip()
+        if not transcription or _is_prompt_echo(transcription):
+            logger.warning(
+                "transcription_prompt_echo_detected",
+                filename=filename,
+                preview=transcription[:80],
+            )
+            raise HTTPException(
+                status_code=422,
+                detail="Could not transcribe audio clearly. Please speak louder and try again.",
+            )
+
+        return transcription
     except RateLimitError as e:
         logger.warning("transcription_rate_limit", filename=filename, error=str(e))
         raise HTTPException(status_code=429, detail="AI service rate limit exceeded. Please retry later.")
@@ -345,6 +379,7 @@ async def extract(transcription: str, db: AsyncSession, *, employee_id: int | No
 
     amount = float(data["amount"])
     raw_vendor: str | None = data.get("vendor") or None
+    description: str | None = str(data["description"]).strip() or None if data.get("description") else None
     category = map_category(str(data["category"]), categories)
     project: str | None = str(data["project"]).strip() or None if data.get("project") else None
     notes: str | None = str(data["notes"]).strip() or None if data.get("notes") else None
@@ -369,6 +404,7 @@ async def extract(transcription: str, db: AsyncSession, *, employee_id: int | No
     return ExtractionResult(
         amount=amount,
         vendor=vendor,
+        description=description,
         category=category,  # type: ignore[arg-type]  # map_category guarantees a valid Literal value
         project=project,
         notes=notes,

@@ -69,7 +69,14 @@
       "key": "المفتاح",
       "value": "القيمة",
       "description": "الوصف",
-      "category": "الفئة"
+      "category": "الفئة",
+      "categories_title": "فئات المصروفات",
+      "categories_description": "الفئات المعروضة للمستخدمين في نموذج مراجعة المصروفات. التغييرات تسري فوراً.",
+      "add_category": "إضافة فئة",
+      "add_category_placeholder": "اسم الفئة (مثال: سفر)",
+      "remove_category": "إزالة",
+      "category_exists": "هذه الفئة موجودة بالفعل",
+      "save_categories": "حفظ الفئات"
     },
     "usage": {
       "title": "استخدام الذكاء والتكاليف",

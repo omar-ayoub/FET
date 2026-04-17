@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/database';
-import { useAuth } from '../contexts/AuthContext';
 import { useSyncService } from '../hooks/useSyncService';
 import { formatCurrency } from '../utils/formatCurrency';
 import type { ExpenseStatus, LocalExpense } from '../db/types';
@@ -10,7 +9,6 @@ import type { ExpenseStatus, LocalExpense } from '../db/types';
 export function HomePage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const { employee } = useAuth();
   const { triggerSync, isSyncing } = useSyncService();
 
   const pendingCount = useLiveQuery(() =>
@@ -61,55 +59,13 @@ export function HomePage() {
 
   return (
     <div className="max-w-lg mx-auto ps-4 pe-4 py-6">
-      {/* Sync Status Bar */}
-      {showSyncBar && (
-        <div className="mb-4 p-3 bg-surface-elevated rounded-lg border border-border-default">
-          <div className="flex items-center justify-between mb-2">
-            <div className="flex items-center gap-2">
-              {pendingCount > 0 && (
-                <span className="ps-2 pe-2 py-1 text-xs font-medium bg-orange-500 dark:bg-orange-400 text-white rounded-full">
-                  {t('sync.pending_count', { count: pendingCount })}
-                </span>
-              )}
-              {permanentlyFailedCount > 0 && (
-                <span className="ps-2 pe-2 py-1 text-xs font-medium bg-red-500 dark:bg-red-400 text-white rounded-full">
-                  {t('sync.permanently_failed_count', { count: permanentlyFailedCount })}
-                </span>
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={triggerSync}
-              disabled={isSyncing}
-              className={`min-h-11 ps-3 pe-3 py-2 text-xs font-medium rounded transition-ui flex items-center gap-1.5 ${
-                isSyncing
-                  ? 'bg-gray-300 dark:bg-gray-600 text-gray-500 dark:text-gray-400 cursor-not-allowed'
-                  : 'bg-primary-600 text-white hover:bg-primary-700 dark:bg-primary-700 dark:hover:bg-primary-600'
-              }`}
-            >
-              {isSyncing && (
-                <div className="w-3 h-3 border-2 border-gray-500 border-t-transparent rounded-full animate-spin" />
-              )}
-              {isSyncing ? t('sync.syncing') : t('sync.sync_now')}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Greeting */}
-      {employee && (
-        <p className="text-content-secondary mb-6 text-start">
-          {t('common.greeting', { name: employee.name })}
-        </p>
-      )}
-
-      {/* Record button */}
+      {/* Record button — dominant primary action — ALWAYS FIRST */}
       <button
         type="button"
         onClick={() => navigate('/record')}
-        className="w-full min-h-14 py-4 bg-primary-600 text-white rounded-xl font-semibold text-lg hover:bg-primary-700 active:bg-primary-800 focus-ring transition-ui flex items-center justify-center gap-3"
+        className="w-full min-h-[4.5rem] py-5 bg-red-600 text-white rounded-2xl font-bold text-xl hover:bg-red-700 active:bg-red-800 dark:bg-red-700 dark:hover:bg-red-600 focus-ring transition-ui flex items-center justify-center gap-3 shadow-md"
       >
-        <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+        <svg className="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
           <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z" />
         </svg>
         {t('home.record_expense')}
@@ -121,7 +77,7 @@ export function HomePage() {
           <span className="text-sm font-medium text-content-secondary">{t('home.today_total')}</span>
         </div>
         <div className="text-3xl font-bold text-content-primary">
-          {formatCurrency(todayTotal)}
+          {formatCurrency(todayTotal, i18n.language)}
         </div>
         <div className="mt-1 text-sm text-content-secondary">
           {todayCount === 0
@@ -129,6 +85,39 @@ export function HomePage() {
             : t('home.today_count', { count: todayCount })}
         </div>
       </div>
+
+      {/* Sync Status Bar — ambient info, below primary content */}
+      {showSyncBar && (
+        <div className="flex items-center justify-between py-2 border-t border-border-default mt-4">
+          <div className="flex items-center gap-2">
+            {pendingCount > 0 && (
+              <span className="ps-2 pe-2 py-1 text-xs font-medium bg-orange-500 dark:bg-orange-400 text-white rounded-full">
+                {t('sync.pending_count', { count: pendingCount })}
+              </span>
+            )}
+            {permanentlyFailedCount > 0 && (
+              <span className="ps-2 pe-2 py-1 text-xs font-medium bg-red-500 dark:bg-red-400 text-white rounded-full">
+                {t('sync.permanently_failed_count', { count: permanentlyFailedCount })}
+              </span>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={triggerSync}
+            disabled={isSyncing}
+            className={`min-h-11 ps-3 pe-3 py-2 text-xs font-medium rounded transition-ui flex items-center gap-1.5 ${
+              isSyncing
+                ? 'bg-gray-300 dark:bg-gray-600 text-gray-500 dark:text-gray-400 cursor-not-allowed'
+                : 'bg-primary-600 text-white hover:bg-primary-700 dark:bg-primary-700 dark:hover:bg-primary-600'
+            }`}
+          >
+            {isSyncing && (
+              <div className="w-3 h-3 border-2 border-gray-500 border-t-transparent rounded-full animate-spin" />
+            )}
+            {isSyncing ? t('sync.syncing') : t('sync.sync_now')}
+          </button>
+        </div>
+      )}
 
       {/* Recent expenses */}
       {recentExpenses.length > 0 && (
@@ -165,7 +154,7 @@ export function HomePage() {
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className={`w-2 h-2 rounded-full flex-shrink-0 ${getStatusDot(expense.status)}`}
+                      className={`w-3 h-3 rounded-full flex-shrink-0 ${getStatusDot(expense.status)}`}
                       title={t(`sync.expense_status_${expense.status}`, { defaultValue: expense.status })}
                       aria-label={t(`sync.expense_status_${expense.status}`, { defaultValue: expense.status })}
                     />
@@ -180,7 +169,7 @@ export function HomePage() {
                   </div>
                   <div className="flex items-center gap-2 flex-shrink-0 ms-2">
                     <span className="text-sm font-medium text-content-primary">
-                      {formatCurrency(getDisplayAmount(expense))}
+                      {formatCurrency(getDisplayAmount(expense), i18n.language)}
                     </span>
                     {isEditable && (
                       <svg className="w-4 h-4 text-gray-300 dark:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">

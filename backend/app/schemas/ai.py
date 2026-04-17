@@ -22,6 +22,7 @@ class ExtractionResult(BaseModel):
     # Vendor is intentionally optional — when the speaker describes WHAT they bought
     # but not WHERE, the AI must return null rather than hallucinate a product name.
     vendor: str | None = None
+    description: str | None = None
     category: Literal[
         "Food & Beverage",
         "Transport",

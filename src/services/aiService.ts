@@ -5,6 +5,7 @@ export interface ProcessResponse {
   expense: {
     amount: number;
     vendor: string | null;
+    description: string | null;
     category: string;
     project: string | null;
     notes: string | null;

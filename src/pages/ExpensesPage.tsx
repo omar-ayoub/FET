@@ -7,25 +7,14 @@ import { useClientConfig } from '../contexts/ClientConfigContext';
 import { formatCurrency } from '../utils/formatCurrency';
 import type { ExpenseStatus, LocalExpense } from '../db/types';
 
-const LEGEND_SEEN_KEY = 'pillars-status-legend-seen';
 const SHOW_LABELS_KEY = 'pillars-show-status-labels';
-
-const LEGEND_ITEMS: { status: ExpenseStatus; dot: string }[] = [
-  { status: 'synced',             dot: 'bg-green-500 dark:bg-green-400' },
-  { status: 'pending_sync',       dot: 'bg-orange-500 dark:bg-orange-400' },
-  { status: 'error',              dot: 'bg-yellow-500 dark:bg-yellow-400' },
-  { status: 'permanently_failed', dot: 'bg-red-500 dark:bg-red-400' },
-  { status: 'draft',              dot: 'bg-gray-400 dark:bg-gray-500' },
-];
 
 export function ExpensesPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const { status_labels_default } = useClientConfig();
+  const [deleteConfirmUuid, setDeleteConfirmUuid] = useState<string | null>(null);
 
-  const [showLegend, setShowLegend] = useState(
-    () => !localStorage.getItem(LEGEND_SEEN_KEY)
-  );
   const stored = localStorage.getItem(SHOW_LABELS_KEY);
   const showLabels = stored !== null ? stored !== 'false' : status_labels_default;
 
@@ -33,18 +22,13 @@ export function ExpensesPage() {
     db.expenses.orderBy('created_at').reverse().toArray()
   ) || [];
 
-  const dismissLegend = () => {
-    localStorage.setItem(LEGEND_SEEN_KEY, '1');
-    setShowLegend(false);
-  };
-
-  const getStatusDot = (status: ExpenseStatus): string => {
+  const getStatusAccent = (status: ExpenseStatus): string => {
     switch (status) {
-      case 'synced':             return 'bg-green-500 dark:bg-green-400';
-      case 'pending_sync':       return 'bg-orange-500 dark:bg-orange-400';
-      case 'error':              return 'bg-yellow-500 dark:bg-yellow-400';
-      case 'permanently_failed': return 'bg-red-500 dark:bg-red-400';
-      default:                   return 'bg-gray-400 dark:bg-gray-500';
+      case 'synced':             return 'border-s-green-500 dark:border-s-green-400';
+      case 'pending_sync':       return 'border-s-orange-500 dark:border-s-orange-400';
+      case 'error':              return 'border-s-yellow-500 dark:border-s-yellow-400';
+      case 'permanently_failed': return 'border-s-red-500 dark:border-s-red-400';
+      default:                   return 'border-s-gray-300 dark:border-s-gray-600';
     }
   };
 
@@ -58,19 +42,9 @@ export function ExpensesPage() {
     }
   };
 
-  const getStatusColor = (status: ExpenseStatus): string => {
-    switch (status) {
-      case 'pending_sync':
-        return 'text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800';
-      case 'synced':
-        return 'text-green-600 dark:text-green-400 bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800';
-      case 'error':
-        return 'text-yellow-600 dark:text-yellow-400 bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800';
-      case 'permanently_failed':
-        return 'text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800';
-      default:
-        return 'text-content-secondary bg-surface-secondary border-border-default';
-    }
+  const handleDeleteExpense = async (uuid: string) => {
+    await db.expenses.delete(uuid);
+    setDeleteConfirmUuid(null);
   };
 
   const getDisplayVendor = (e: LocalExpense): string | null =>
@@ -103,37 +77,6 @@ export function ExpensesPage() {
   return (
     <div className="max-w-lg mx-auto ps-4 pe-4 py-6">
 
-      {/* ── One-time color legend ──────────────────────────────── */}
-      {showLegend && (
-        <div className="mb-4 p-3 bg-surface-elevated rounded-xl border border-border-default">
-          <div className="flex items-center justify-between mb-2.5">
-            <span className="text-xs font-semibold uppercase tracking-wider text-content-secondary">
-              {t('expenses.legend_title')}
-            </span>
-            <button
-              type="button"
-              onClick={dismissLegend}
-              className="min-h-8 min-w-8 flex items-center justify-center text-content-secondary hover:text-content-primary rounded focus-ring-secondary transition-ui"
-              aria-label={t('expenses.legend_dismiss')}
-            >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </div>
-          <div className="flex flex-wrap gap-x-4 gap-y-2">
-            {LEGEND_ITEMS.map(({ status, dot }) => (
-              <div key={status} className="flex items-center gap-1.5">
-                <div className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${dot}`} />
-                <span className="text-xs text-content-primary">
-                  {t(`sync.expense_status_${status}`, { defaultValue: status })}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
       {/* ── Expense cards ──────────────────────────────────────── */}
       <div className="space-y-3">
         {expenses.map((expense) => {
@@ -141,8 +84,8 @@ export function ExpensesPage() {
           return (
             <div
               key={expense.device_uuid}
-              className={`p-4 rounded-lg border-2 ${getStatusColor(expense.status)} ${
-                isEditable ? 'cursor-pointer hover:shadow-md active:shadow-sm transition-shadow' : ''
+              className={`p-4 rounded-lg border border-border-default border-s-4 ${getStatusAccent(expense.status)} bg-surface-elevated ${
+                isEditable ? 'cursor-pointer hover:shadow-sm active:shadow-none transition-ui' : ''
               }`}
               onClick={isEditable ? () => navigate(`/review?expense=${expense.device_uuid}`) : undefined}
               role={isEditable ? 'button' : undefined}
@@ -157,11 +100,6 @@ export function ExpensesPage() {
               <div className="flex items-start justify-between mb-2">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <div
-                      className={`w-2 h-2 rounded-full flex-shrink-0 ${getStatusDot(expense.status)}`}
-                      title={t(`sync.expense_status_${expense.status}`, { defaultValue: expense.status })}
-                      aria-label={t(`sync.expense_status_${expense.status}`, { defaultValue: expense.status })}
-                    />
                     <div className="font-semibold text-lg truncate">
                       {getDisplayVendor(expense) || t('common.unknown')}
                     </div>
@@ -169,7 +107,7 @@ export function ExpensesPage() {
 
                   {/* Per-card status label */}
                   {showLabels && (
-                    <div className={`text-xs font-medium mt-0.5 ms-4 ${getStatusTextColor(expense.status)}`}>
+                    <div className={`text-xs font-medium mt-0.5 ${getStatusTextColor(expense.status)}`}>
                       {t(`sync.expense_status_${expense.status}`, { defaultValue: expense.status })}
                     </div>
                   )}
@@ -195,7 +133,7 @@ export function ExpensesPage() {
 
               <div className="flex items-baseline justify-between text-sm">
                 <span className="font-medium">
-                  {formatCurrency(getDisplayAmount(expense))}
+                  {formatCurrency(getDisplayAmount(expense), i18n.language)}
                 </span>
                 <span className="text-content-secondary">
                   {new Date(expense.created_at).toLocaleDateString(i18n.language === 'ar' ? 'ar-u-nu-latn' : 'en')}
@@ -205,6 +143,41 @@ export function ExpensesPage() {
               {expense.status === 'error' && expense.failure_reason && (
                 <div className="mt-2 text-xs text-gray-700 dark:text-gray-300 bg-white/50 dark:bg-black/20 p-2 rounded">
                   {expense.failure_reason}
+                </div>
+              )}
+
+              {expense.status === 'permanently_failed' && (
+                <div className="mt-3 pt-3 border-t border-red-200 dark:border-red-800/50">
+                  <p className="text-xs text-red-700 dark:text-red-300 mb-2">
+                    {t('expenses.permanently_failed_help')}
+                  </p>
+                  {deleteConfirmUuid === expense.device_uuid ? (
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-content-secondary">{t('expenses.confirm_delete')}</span>
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); handleDeleteExpense(expense.device_uuid); }}
+                        className="min-h-8 ps-3 pe-3 py-1 text-xs font-medium bg-red-600 text-white rounded-lg hover:bg-red-700 transition-ui"
+                      >
+                        {t('expenses.confirm_delete_yes')}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); setDeleteConfirmUuid(null); }}
+                        className="min-h-8 ps-3 pe-3 py-1 text-xs font-medium bg-surface-elevated text-content-primary rounded-lg border border-border-default hover:bg-gray-100 dark:hover:bg-gray-700 transition-ui"
+                      >
+                        {t('expenses.confirm_delete_no')}
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={(e) => { e.stopPropagation(); setDeleteConfirmUuid(expense.device_uuid); }}
+                      className="min-h-8 ps-3 pe-3 py-1 text-xs font-medium text-red-600 dark:text-red-400 border border-red-300 dark:border-red-700 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/30 transition-ui"
+                    >
+                      {t('expenses.delete_expense')}
+                    </button>
+                  )}
                 </div>
               )}
             </div>

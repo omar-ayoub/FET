@@ -16,7 +16,7 @@ Bilingual (Arabic/English) offline-first PWA for field expense capture via voice
 | 6 | Camera Capture | Receipt photo with JPEG compression, HEIC conversion |
 | 7 | Audio Normalization | ffmpeg 16kHz mono WAV conversion, per-user rate limiting |
 | 8 | AI Pipeline | gpt-4o-mini-transcribe + gpt-4o-mini, vendor disambiguation, token tracking |
-| 9 | Review/Edit/Sync | ReviewForm with AI pre-fill, expense list, sync service |
+| 9 | Review/Edit/Sync | ReviewForm with AI pre-fill, sticky back header, expense list, sync service |
 | 10 | Admin Dashboard | Full admin panel — employees, config, usage, glossary, security, system |
 
 ## Tech Stack (Constitutional — Do Not Substitute)
@@ -222,6 +222,27 @@ The `app_config` table stores runtime settings. Frontend fetches via `GET /api/c
 | `frontend.auto_purge_days` | `30` | Days before synced expenses purge |
 | `ai.transcription_hint` | Arabic prompt | Whisper transcription hint |
 | `ai.extraction_system_prompt` | Full prompt | GPT extraction system prompt |
+
+## Page Navigation
+
+### Routes
+| Path | Page | Description |
+|------|------|-------------|
+| `/` | HomePage | Dashboard with today's total, recent expenses, record button |
+| `/expenses` | ExpensesPage | Full expense list with status colors |
+| `/record` | RecordPage | Voice/camera capture → AI transcription |
+| `/review?expense=<uuid>` | ReviewPage | Review AI draft or edit existing expense |
+| `/settings` | SettingsPage | Theme, status labels, logout |
+| `/login` | LoginPage | PIN entry |
+| `/admin/*` | AdminApp | Lazy-loaded admin dashboard |
+
+### Navigation Flow
+- **ReviewPage** has a sticky top header with a back arrow → navigates to `/expenses`
+- **ReviewPage confirm** — new drafts (status `draft`) navigate to `/record`; edits (status `pending_sync`/`synced`/`error`) navigate to `/expenses`
+- **ReviewPage cancel** — uses `navigate(-1)` (browser back)
+- **ExpensesPage** cards → tap navigates to `/review?expense=<uuid>`
+- **HomePage** recent expenses → tap navigates to `/review?expense=<uuid>`
+- **HomePage** "Record" button → `/record`; "View All" → `/expenses`
 
 ## Design Principles
 

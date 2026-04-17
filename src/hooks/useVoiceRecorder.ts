@@ -24,6 +24,8 @@ interface UseVoiceRecorderReturn {
   startRecording: () => Promise<void>;
   stopRecording: () => void;
   reRecord: () => void;
+  maxDurationReached: boolean;
+  continueRecording: () => Promise<void>;
   togglePlayback: () => void;
   onPointerDown: (e: React.PointerEvent) => void;
   onPointerUp: () => void;
@@ -42,6 +44,7 @@ export function useVoiceRecorder({
   const [audioMimeType, setAudioMimeType] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [playbackProgress, setPlaybackProgress] = useState(0);
+  const [maxDurationReached, setMaxDurationReached] = useState(false);
   const NUM_BARS = 7;
   const [audioLevels, setAudioLevels] = useState<number[]>(() => new Array(NUM_BARS).fill(0));
 
@@ -58,6 +61,7 @@ export function useVoiceRecorder({
   const analyserRef = useRef<AnalyserNode | null>(null);
   const sourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
   const animationFrameRef = useRef<number | null>(null);
+  const previousBlobRef = useRef<Blob | null>(null);
 
   const requestPermission = useCallback(async () => {
     try {
@@ -100,9 +104,13 @@ export function useVoiceRecorder({
       };
 
       recorder.onstop = () => {
-        const blob = new Blob(chunksRef.current, {
+        const segmentBlob = new Blob(chunksRef.current, {
           type: mimeType || 'audio/webm',
         });
+        const blob = previousBlobRef.current
+          ? new Blob([previousBlobRef.current, segmentBlob], { type: mimeType || 'audio/webm' })
+          : segmentBlob;
+        previousBlobRef.current = null;
         const finalMimeType = mimeType || blob.type || 'audio/mp4';
 
         const recordingDuration = Date.now() - recordingStartTimeRef.current;
@@ -196,8 +204,8 @@ export function useVoiceRecorder({
         setDuration(elapsed);
 
         if (elapsed >= max_recording_duration_seconds) {
+          setMaxDurationReached(true);
           stopRecording();
-          setError('recorder.max_duration_reached');
         }
       }, 1000);
 
@@ -238,6 +246,8 @@ export function useVoiceRecorder({
   }, []);
 
   const reRecord = useCallback(async () => {
+    previousBlobRef.current = null;
+    setMaxDurationReached(false);
     (async () => {
       try {
         await updateExpense(expenseDeviceUuid, {
@@ -265,6 +275,25 @@ export function useVoiceRecorder({
     setError(null);
     setState('idle');
   }, [expenseDeviceUuid]);
+
+  const continueRecording = useCallback(async () => {
+    if (audioBlob) {
+      previousBlobRef.current = audioBlob;
+    }
+    setMaxDurationReached(false);
+    setError(null);
+
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+    setIsPlaying(false);
+    setPlaybackProgress(0);
+    setAudioBlob(null);
+    setAudioMimeType(null);
+
+    await startRecording();
+  }, [audioBlob, startRecording]);
 
   const togglePlayback = useCallback(() => {
     if (!audioBlob) return;
@@ -408,6 +437,8 @@ export function useVoiceRecorder({
     startRecording,
     stopRecording,
     reRecord,
+    maxDurationReached,
+    continueRecording,
     togglePlayback,
     onPointerDown,
     onPointerUp,

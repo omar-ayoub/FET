@@ -12,6 +12,7 @@ export interface LocalCorrectionDraft {
 export interface ExpenseReviewFormState {
   amount: number;
   vendor: string;
+  description: string;
   category: string;
   customCategory: string;
   project: string;
@@ -36,6 +37,18 @@ export function diffEngine(
 ): LocalCorrectionDraft[] {
   const corrections: LocalCorrectionDraft[] = [];
   const now = new Date();
+
+  // Description: string comparison
+  if ((ai.description || '') !== (user.description || '')) {
+    corrections.push({
+      expense_device_uuid: expenseDeviceUuid,
+      field_name: 'description',
+      original_value: ai.description || '',
+      corrected_value: user.description,
+      created_at: now,
+      is_synced: false,
+    });
+  }
 
   // Vendor: case-sensitive, trimmed comparison
   if (ai.vendor !== user.vendor) {

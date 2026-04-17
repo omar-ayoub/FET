@@ -69,7 +69,14 @@
       "key": "Key",
       "value": "Value",
       "description": "Description",
-      "category": "Category"
+      "category": "Category",
+      "categories_title": "Expense Categories",
+      "categories_description": "Categories shown to users in the expense review form. Changes take effect immediately.",
+      "add_category": "Add Category",
+      "add_category_placeholder": "Category name (e.g., Travel)",
+      "remove_category": "Remove",
+      "category_exists": "This category already exists",
+      "save_categories": "Save Categories"
     },
     "usage": {
       "title": "AI Usage & Costs",

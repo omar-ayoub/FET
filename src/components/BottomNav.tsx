@@ -54,25 +54,47 @@ export function BottomNav() {
   return (
     <nav className="fixed bottom-0 inset-x-0 pb-safe-bottom z-40 bg-surface-primary border-t border-border-default">
       <div className="flex items-center justify-around h-16">
-        {tabs.map((tab) => (
-          <NavLink
-            key={tab.path}
-            to={tab.path}
-            end
-            className={({ isActive }) =>
-              `flex flex-col items-center justify-center min-w-12 min-h-12 ps-3 pe-3 py-2 ${
-                isActive ? 'text-primary-600 dark:text-primary-400 font-semibold' : 'text-gray-500 dark:text-gray-400'
-              }`
-            }
-          >
-            {({ isActive }) => (
-              <>
-                <TabIcon icon={tab.icon} isActive={isActive} />
-                <span className="text-xs mt-0.5">{t(tab.labelKey)}</span>
-              </>
-            )}
-          </NavLink>
-        ))}
+        {tabs.map((tab) => {
+          const isRecord = tab.icon === 'mic';
+          return (
+            <NavLink
+              key={tab.path}
+              to={tab.path}
+              end
+              className={({ isActive }) =>
+                isRecord
+                  ? 'flex flex-col items-center justify-center min-w-14 min-h-14 -translate-y-3'
+                  : `flex flex-col items-center justify-center min-w-12 min-h-12 ps-3 pe-3 py-2 ${
+                      isActive ? 'text-primary-600 dark:text-primary-400 font-semibold' : 'text-gray-500 dark:text-gray-400'
+                    }`
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  {isRecord ? (
+                    <div className="flex flex-col items-center gap-0.5">
+                      <div className={`w-12 h-12 flex items-center justify-center rounded-full shadow-md ${
+                        isActive ? 'bg-red-500 dark:bg-red-500' : 'bg-red-600 dark:bg-red-700'
+                      }`}>
+                        <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M12 18.75a6 6 0 0 0 6-6v-1.5m-6 7.5a6 6 0 0 1-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 0 1-3-3V4.5a3 3 0 1 1 6 0v8.25a3 3 0 0 1-3 3Z" />
+                        </svg>
+                      </div>
+                      <span className={`text-xs mt-0.5 ${isActive ? 'text-red-600 dark:text-red-400 font-semibold' : 'text-gray-500 dark:text-gray-400'}`}>
+                        {t(tab.labelKey)}
+                      </span>
+                    </div>
+                  ) : (
+                    <>
+                      <TabIcon icon={tab.icon} isActive={isActive} />
+                      <span className="text-xs mt-0.5">{t(tab.labelKey)}</span>
+                    </>
+                  )}
+                </>
+              )}
+            </NavLink>
+          );
+        })}
       </div>
     </nav>
   );

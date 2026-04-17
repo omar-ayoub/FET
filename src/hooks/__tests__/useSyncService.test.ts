@@ -1,14 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderHook, act, waitFor } from '@testing-library/react';
+import { renderHook, act } from '@testing-library/react';
 import { db } from '../db/database';
 import { useSyncService } from '../useSyncService';
 import type { LocalExpense, ExpenseStatus } from '../db/types';
 
 describe('useSyncService', () => {
-  let mockEmployee: any;
-
   beforeEach(() => {
-    mockEmployee = { id: 42, get_db: vi.fn() };
     vi.clearAllMocks();
   });
 
@@ -22,6 +19,7 @@ describe('useSyncService', () => {
       currency: 'EGP',
       vendor: 'Test Vendor',
       category: 'food_beverage',
+      description: null,
       project: null,
       notes: null,
       audio_blob: new Blob(['audio'], { type: 'audio/webm' }),
@@ -40,24 +38,16 @@ describe('useSyncService', () => {
       failure_reason: null,
     };
 
-    const mockUploadResponse = { id: 101, device_uuid: 'test-uuid-1', status: 'synced', created: true };
-
-    vi.mocked('../services/syncService', () => ({
-      uploadExpense: vi.fn().mockResolvedValue(mockUploadResponse),
-      batchCorrections: vi.fn().mockResolvedValue(undefined),
-      syncGlossary: vi.fn().mockResolvedValue(undefined),
-    }));
+    vi.spyOn(db.expenses, 'update').mockResolvedValue(undefined);
+    vi.spyOn(db.expenses, 'where').mockReturnValue({
+      equals: vi.fn().mockReturnValue({
+        and: vi.fn().mockReturnValue({
+          toArray: vi.fn().mockResolvedValue([mockExpense]),
+        }),
+      }),
+    } as any);
 
     await act(async () => {
-      const dbUpdateSpy = vi.spyOn(db.expenses, 'update').mockResolvedValue(undefined);
-      const dbQuerySpy = vi.spyOn(db.expenses, 'where').mockReturnValue({
-        equals: vi.fn().mockReturnValue({
-          and: vi.fn().mockReturnValue({
-            toArray: vi.fn().mockResolvedValue([mockExpense]),
-          }),
-        }),
-      });
-
       await result.current.triggerSync();
     });
 
@@ -74,6 +64,7 @@ describe('useSyncService', () => {
       currency: 'EGP',
       vendor: 'Test Vendor',
       category: 'food_beverage',
+      description: null,
       project: null,
       notes: null,
       audio_blob: null,
@@ -92,22 +83,16 @@ describe('useSyncService', () => {
       failure_reason: null,
     };
 
-    vi.mocked('../services/syncService', () => ({
-      uploadExpense: vi.fn(),
-      batchCorrections: vi.fn().mockResolvedValue(undefined),
-      syncGlossary: vi.fn().mockResolvedValue(undefined),
-    }));
+    const dbUpdateSpy = vi.spyOn(db.expenses, 'update').mockResolvedValue(undefined);
+    vi.spyOn(db.expenses, 'where').mockReturnValue({
+      equals: vi.fn().mockReturnValue({
+        and: vi.fn().mockReturnValue({
+          toArray: vi.fn().mockResolvedValue([mockExpense]),
+        }),
+      }),
+    } as any);
 
     await act(async () => {
-      const dbUpdateSpy = vi.spyOn(db.expenses, 'update').mockResolvedValue(undefined);
-      const dbQuerySpy = vi.spyOn(db.expenses, 'where').mockReturnValue({
-        equals: vi.fn().mockReturnValue({
-          and: vi.fn().mockReturnValue({
-            toArray: vi.fn().mockResolvedValue([mockExpense]),
-          }),
-        }),
-      });
-
       await result.current.triggerSync();
     });
 
@@ -130,6 +115,7 @@ describe('useSyncService', () => {
       currency: 'EGP',
       vendor: 'Test Vendor',
       category: 'food_beverage',
+      description: null,
       project: null,
       notes: null,
       audio_blob: new Blob(['audio'], { type: 'audio/webm' }),
@@ -148,24 +134,16 @@ describe('useSyncService', () => {
       failure_reason: null,
     };
 
-    const authError = { status: 401, message: 'Unauthorized' };
-
-    vi.mocked('../services/syncService', () => ({
-      uploadExpense: vi.fn().mockRejectedValue(authError),
-      batchCorrections: vi.fn().mockResolvedValue(undefined),
-      syncGlossary: vi.fn().mockResolvedValue(undefined),
-    }));
+    const dbUpdateSpy = vi.spyOn(db.expenses, 'update').mockResolvedValue(undefined);
+    vi.spyOn(db.expenses, 'where').mockReturnValue({
+      equals: vi.fn().mockReturnValue({
+        and: vi.fn().mockReturnValue({
+          toArray: vi.fn().mockResolvedValue([mockExpense]),
+        }),
+      }),
+    } as any);
 
     await act(async () => {
-      const dbUpdateSpy = vi.spyOn(db.expenses, 'update').mockResolvedValue(undefined);
-      const dbQuerySpy = vi.spyOn(db.expenses, 'where').mockReturnValue({
-        equals: vi.fn().mockReturnValue({
-          and: vi.fn().mockReturnValue({
-            toArray: vi.fn().mockResolvedValue([mockExpense]),
-          }),
-        }),
-      });
-
       await result.current.triggerSync();
     });
 
@@ -187,6 +165,7 @@ describe('useSyncService', () => {
       currency: 'EGP',
       vendor: 'Test Vendor',
       category: 'food_beverage',
+      description: null,
       project: null,
       notes: null,
       audio_blob: new Blob(['audio'], { type: 'audio/webm' }),
@@ -205,28 +184,19 @@ describe('useSyncService', () => {
       failure_reason: null,
     };
 
-    const uploadError = { status: 500, message: 'Server error' };
-
-    vi.mocked('../services/syncService', () => ({
-      uploadExpense: vi.fn().mockRejectedValue(uploadError),
-      batchCorrections: vi.fn().mockResolvedValue(undefined),
-      syncGlossary: vi.fn().mockResolvedValue(undefined),
-    }));
+    const dbUpdateSpy = vi.spyOn(db.expenses, 'update').mockResolvedValue(undefined);
+    vi.spyOn(db.expenses, 'where').mockReturnValue({
+      equals: vi.fn().mockReturnValue({
+        and: vi.fn().mockReturnValue({
+          toArray: vi.fn().mockResolvedValue([mockExpense]),
+        }),
+      }),
+    } as any);
 
     await act(async () => {
-      const dbUpdateSpy = vi.spyOn(db.expenses, 'update').mockResolvedValue(undefined);
-      const dbQuerySpy = vi.spyOn(db.expenses, 'where').mockReturnValue({
-        equals: vi.fn().mockReturnValue({
-          and: vi.fn().mockReturnValue({
-            toArray: vi.fn().mockResolvedValue([mockExpense]),
-          }),
-        }),
-      });
-
       await result.current.triggerSync();
     });
 
-    const thirdRetryBackoff = Math.min(30 * Math.pow(2, 3 - 1), 300);
     expect(dbUpdateSpy).toHaveBeenCalledWith(
       'test-uuid-4',
       expect.objectContaining({
@@ -246,6 +216,7 @@ describe('useSyncService', () => {
       currency: 'EGP',
       vendor: 'Test Vendor',
       category: 'food_beverage',
+      description: null,
       project: null,
       notes: null,
       audio_blob: new Blob(['audio'], { type: 'audio/webm' }),
@@ -264,24 +235,16 @@ describe('useSyncService', () => {
       failure_reason: null,
     };
 
-    const uploadError = { status: 500, message: 'Server error' };
-
-    vi.mocked('../services/syncService', () => ({
-      uploadExpense: vi.fn().mockRejectedValue(uploadError),
-      batchCorrections: vi.fn().mockResolvedValue(undefined),
-      syncGlossary: vi.fn().mockResolvedValue(undefined),
-    }));
+    const dbUpdateSpy = vi.spyOn(db.expenses, 'update').mockResolvedValue(undefined);
+    vi.spyOn(db.expenses, 'where').mockReturnValue({
+      equals: vi.fn().mockReturnValue({
+        and: vi.fn().mockReturnValue({
+          toArray: vi.fn().mockResolvedValue([mockExpense]),
+        }),
+      }),
+    } as any);
 
     await act(async () => {
-      const dbUpdateSpy = vi.spyOn(db.expenses, 'update').mockResolvedValue(undefined);
-      const dbQuerySpy = vi.spyOn(db.expenses, 'where').mockReturnValue({
-        equals: vi.fn().mockReturnValue({
-          and: vi.fn().mockReturnValue({
-            toArray: vi.fn().mockResolvedValue([mockExpense]),
-          }),
-        }),
-      });
-
       await result.current.triggerSync();
     });
 

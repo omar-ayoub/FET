@@ -21,6 +21,7 @@ export function ReviewForm({ expense, onConfirmed, onCancel }: ReviewFormProps) 
 
   const [amount, setAmount] = useState<string>('');
   const [vendor, setVendor] = useState<string>('');
+  const [description, setDescription] = useState<string>('');
   const [category, setCategory] = useState<string>('');
   const [customCategory, setCustomCategory] = useState<string>('');
   const [project, setProject] = useState<string>('');
@@ -44,6 +45,10 @@ export function ReviewForm({ expense, onConfirmed, onCancel }: ReviewFormProps) 
     () => !localStorage.getItem(OWN_MONEY_HINT_KEY)
   );
 
+  const [vendorFocused, setVendorFocused] = useState(false);
+  const [projectFocused, setProjectFocused] = useState(false);
+  const [showAllCategories, setShowAllCategories] = useState(false);
+
   const vendorInputRef = useRef<HTMLInputElement>(null);
   const projectInputRef = useRef<HTMLInputElement>(null);
 
@@ -53,6 +58,7 @@ export function ReviewForm({ expense, onConfirmed, onCancel }: ReviewFormProps) 
     if (isEditing) {
       setAmount(expense.amount?.toString() || '');
       setVendor(expense.vendor || '');
+      setDescription(expense.description || '');
       setProject(expense.project || '');
       setNotes(expense.notes || '');
       const cat = expense.category || '';
@@ -65,6 +71,7 @@ export function ReviewForm({ expense, onConfirmed, onCancel }: ReviewFormProps) 
     } else if (expense.ai_extraction) {
       setAmount(expense.ai_extraction.amount?.toString() || '');
       setVendor(expense.ai_extraction.vendor || '');
+      setDescription(expense.ai_extraction.description || '');
       setCategory(expense.ai_extraction.category || '');
       setProject(expense.ai_extraction.project || '');
       setNotes(expense.ai_extraction.notes || '');
@@ -77,29 +84,37 @@ export function ReviewForm({ expense, onConfirmed, onCancel }: ReviewFormProps) 
 
   useEffect(() => {
     const timerId = setTimeout(() => {
-      querySuggestions('vendor', vendor, setVendorSuggestions);
+      querySuggestions('vendor', vendor, setVendorSuggestions, vendorFocused);
     }, 150);
     return () => clearTimeout(timerId);
-  }, [vendor]);
+  }, [vendor, vendorFocused]);
 
   useEffect(() => {
     const timerId = setTimeout(() => {
-      querySuggestions('project', project, setProjectSuggestions);
+      querySuggestions('project', project, setProjectSuggestions, projectFocused);
     }, 150);
     return () => clearTimeout(timerId);
-  }, [project]);
+  }, [project, projectFocused]);
 
   async function querySuggestions(
     fieldName: 'vendor' | 'project',
     input: string,
-    setSuggestions: (s: LocalGlossaryEntry[]) => void
+    setSuggestions: (s: LocalGlossaryEntry[]) => void,
+    showTopWhenEmpty: boolean = false
   ): Promise<void> {
-    if (!input) { setSuggestions([]); return; }
+    if (!input && !showTopWhenEmpty) { setSuggestions([]); return; }
     try {
-      const allResults = await db.entityGlossary
-        .where('field_name').equals(fieldName)
-        .filter(e => e.canonical_value.toLowerCase().startsWith(input.toLowerCase()))
-        .toArray();
+      let allResults;
+      if (!input) {
+        allResults = await db.entityGlossary
+          .where('field_name').equals(fieldName)
+          .toArray();
+      } else {
+        allResults = await db.entityGlossary
+          .where('field_name').equals(fieldName)
+          .filter(e => e.canonical_value.toLowerCase().startsWith(input.toLowerCase()))
+          .toArray();
+      }
       setSuggestions(allResults.sort((a, b) => b.usage_count - a.usage_count).slice(0, 5));
     } catch {
       setSuggestions([]);
@@ -151,6 +166,7 @@ export function ReviewForm({ expense, onConfirmed, onCancel }: ReviewFormProps) 
     const formValues = {
       amount: amount ? parseFloat(amount) : 0,
       vendor: vendor.trim(),
+      description: description.trim(),
       category: categoryValue || '',
       customCategory: customCategory.trim(),
       project: project.trim(),
@@ -172,6 +188,7 @@ export function ReviewForm({ expense, onConfirmed, onCancel }: ReviewFormProps) 
     await db.expenses.update(expense.device_uuid, {
       amount: amount ? parseFloat(amount) : null,
       vendor: vendor.trim() || null,
+      description: description.trim() || null,
       category: categoryValue || null,
       project: project.trim() || null,
       notes: notes.trim() || null,
@@ -226,17 +243,6 @@ export function ReviewForm({ expense, onConfirmed, onCancel }: ReviewFormProps) 
         <h1 className="text-2xl font-bold text-content-primary mb-6">
           {isEditing ? t('review.editing_title') : t('review.title')}
         </h1>
-
-        {expense.raw_transcription && (
-          <div className="mb-6 p-4 bg-surface-secondary rounded-lg border border-border-default">
-            <label className="block text-sm font-medium text-content-primary mb-2">
-              {t('review.raw_transcription_label')}
-            </label>
-            <p className="text-sm text-content-secondary whitespace-pre-wrap">
-              {expense.raw_transcription}
-            </p>
-          </div>
-        )}
 
         {/* ── Group 1: Monetary ─────────────────────── */}
         <div className="space-y-3">
@@ -321,6 +327,8 @@ export function ReviewForm({ expense, onConfirmed, onCancel }: ReviewFormProps) 
               type="text"
               value={vendor}
               onChange={(e) => { setUserHasEdited(true); setVendor(e.target.value); }}
+              onFocus={() => setVendorFocused(true)}
+              onBlur={() => setTimeout(() => setVendorFocused(false), 200)}
               placeholder={t('review.vendor_placeholder')}
               className="w-full min-h-11 ps-4 pe-4 py-3 border border-gray-300 dark:border-gray-600 bg-surface-elevated text-content-primary rounded-lg focus-ring-input"
             />
@@ -333,20 +341,34 @@ export function ReviewForm({ expense, onConfirmed, onCancel }: ReviewFormProps) 
             )}
           </div>
 
+          <div>
+            <label htmlFor="description" className="block text-sm font-medium text-content-primary mb-2">
+              {t('review.description_label')}
+            </label>
+            <input
+              id="description"
+              type="text"
+              value={description}
+              onChange={(e) => { setUserHasEdited(true); setDescription(e.target.value); }}
+              placeholder={t('review.description_placeholder')}
+              className="w-full min-h-11 ps-4 pe-4 py-3 border border-gray-300 dark:border-gray-600 bg-surface-elevated text-content-primary rounded-lg focus-ring-input"
+            />
+          </div>
+
           {/* Category chips */}
           <div>
             <label className="block text-sm font-medium text-content-primary mb-2">
               {t('review.category_label')}
             </label>
             <div className="flex flex-wrap gap-2">
-              {categories.map((cat) => {
+              {(showAllCategories ? categories : categories.slice(0, 5)).map((cat) => {
                 const isSelected = category === cat.value;
                 return (
                   <button
                     key={cat.value}
                     type="button"
                     onClick={() => { setUserHasEdited(true); setCategory(isSelected ? '' : cat.value); }}
-                    className={`min-h-9 ps-3 pe-3 py-1.5 text-sm rounded-full border transition-ui focus-ring ${
+                    className={`min-h-11 ps-4 pe-4 py-2 text-sm rounded-full border transition-ui focus-ring ${
                       isSelected
                         ? 'bg-primary-600 dark:bg-primary-500 text-white border-primary-600 dark:border-primary-500'
                         : 'bg-surface-elevated text-content-primary border-border-default hover:border-primary-300 dark:hover:border-primary-700'
@@ -357,6 +379,15 @@ export function ReviewForm({ expense, onConfirmed, onCancel }: ReviewFormProps) 
                   </button>
                 );
               })}
+              {categories.length > 5 && !showAllCategories && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllCategories(true)}
+                  className="min-h-11 ps-4 pe-4 py-2 text-sm rounded-full border border-border-default bg-surface-secondary text-content-secondary hover:text-content-primary transition-ui focus-ring"
+                >
+                  {t('review.category_more')}
+                </button>
+              )}
             </div>
 
             {category === 'other' && (
@@ -389,6 +420,8 @@ export function ReviewForm({ expense, onConfirmed, onCancel }: ReviewFormProps) 
               type="text"
               value={project}
               onChange={(e) => { setUserHasEdited(true); setProject(e.target.value); }}
+              onFocus={() => setProjectFocused(true)}
+              onBlur={() => setTimeout(() => setProjectFocused(false), 200)}
               placeholder={t('review.project_placeholder')}
               className="w-full min-h-11 ps-4 pe-4 py-3 border border-gray-300 dark:border-gray-600 bg-surface-elevated text-content-primary rounded-lg focus-ring-input"
             />
@@ -416,10 +449,39 @@ export function ReviewForm({ expense, onConfirmed, onCancel }: ReviewFormProps) 
           </div>
         </div>
 
+        {expense.raw_transcription && (
+          <details className="mt-6 group">
+            <summary className="cursor-pointer list-none flex items-center gap-2 text-sm text-content-secondary hover:text-content-primary transition-ui focus-ring-secondary rounded py-1">
+              <svg
+                className="w-4 h-4 flex-shrink-0 transition-transform group-open:rotate-90"
+                fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+              <span>{t('review.transcription_show')}</span>
+            </summary>
+            <div className="mt-2 p-4 bg-surface-secondary rounded-lg border border-border-default">
+              <p className="text-sm text-content-secondary whitespace-pre-wrap text-start">
+                {expense.raw_transcription}
+              </p>
+            </div>
+          </details>
+        )}
+
         {/* ── Actions — sticky footer ───────────────── */}
         <div className="sticky bottom-0 -mx-4 px-4 pt-4 bg-surface-primary/95 backdrop-blur-sm border-t border-border-default mt-8 space-y-3"
           style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}
         >
+          {isQuickConfirm && (
+            <div className="flex items-center gap-2 ps-3 pe-3 py-2 mb-2 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
+              <svg className="w-4 h-4 text-green-600 dark:text-green-400 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+              </svg>
+              <span className="text-xs text-green-700 dark:text-green-300 font-medium">
+                {t('review.ai_prefilled_notice')}
+              </span>
+            </div>
+          )}
           <button
             type="button"
             onClick={handleConfirm}

@@ -33,13 +33,17 @@ export function RecordPage() {
     audioMimeType,
     isPlaying,
     audioLevels,
+    maxDurationReached,
     requestPermission,
     reRecord: baseReRecord,
+    continueRecording,
     togglePlayback,
     onPointerDown,
     onPointerUp,
     onPointerCancel,
   } = useVoiceRecorder({ expenseDeviceUuid: expenseDeviceUuid || '' });
+
+  const [showReRecordConfirm, setShowReRecordConfirm] = useState(false);
 
   const { isOnline } = useHealthPoller();
   const {
@@ -83,6 +87,13 @@ export function RecordPage() {
     transcriptionAttemptedRef.current = false;
     resetTranscription();
     baseReRecord();
+    setShowReRecordConfirm(false);
+  };
+
+  const handleContinue = () => {
+    transcriptionAttemptedRef.current = false;
+    resetTranscription();
+    continueRecording();
   };
 
   useEffect(() => {
@@ -165,13 +176,13 @@ export function RecordPage() {
             onPointerUp={permission === 'denied' ? undefined : onPointerUp}
             onPointerCancel={permission === 'denied' ? undefined : onPointerCancel}
             disabled={permission === 'denied'}
-            className={`touch-none w-20 h-20 min-w-20 min-h-20 rounded-full flex items-center justify-center transition-ui ${
+            className={`touch-none w-32 h-32 min-w-32 min-h-32 rounded-full flex items-center justify-center transition-ui ${
               permission === 'denied'
                 ? 'bg-gray-300 dark:bg-gray-600 cursor-not-allowed'
-                : 'bg-red-600 hover:bg-red-700 dark:bg-red-700 dark:hover:bg-red-600 active:bg-red-800 focus-ring'
+                : 'bg-red-600 hover:bg-red-700 dark:bg-red-700 dark:hover:bg-red-600 active:bg-red-800 focus-ring shadow-lg'
             }`}
           >
-            <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
+            <svg className="w-14 h-14 text-white" fill="currentColor" viewBox="0 0 24 24">
               <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z" />
             </svg>
           </button>
@@ -194,16 +205,16 @@ export function RecordPage() {
 
       {state === 'recording' && (
         <>
-          <div className="relative w-20 h-20">
+          <div className="relative w-32 h-32">
             <div className="absolute inset-0 rounded-full bg-red-600 animate-ping opacity-75"></div>
             <button
               type="button"
               onPointerDown={onPointerDown}
               onPointerUp={onPointerUp}
               onPointerCancel={onPointerCancel}
-              className="touch-none relative w-20 h-20 min-w-20 min-h-20 rounded-full bg-red-600 dark:bg-red-700 flex items-center justify-center focus-ring"
+              className="touch-none relative w-32 h-32 min-w-32 min-h-32 rounded-full bg-red-600 dark:bg-red-700 flex items-center justify-center focus-ring shadow-lg"
             >
-              <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
+              <svg className="w-14 h-14 text-white" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z" />
               </svg>
             </button>
@@ -274,29 +285,71 @@ export function RecordPage() {
             </div>
           )}
 
-          <div className="mt-6 flex flex-col gap-3">
+          {/* Max duration reached notice */}
+          {maxDurationReached && (
+            <div className="mt-4 w-full max-w-sm" aria-live="polite" aria-atomic="true">
+              <div className="p-3 rounded-lg bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 text-center">
+                <p className="text-sm text-primary-700 dark:text-primary-300">{t('recorder.max_reached_info')}</p>
+              </div>
+            </div>
+          )}
+
+          <div className="mt-6 flex flex-col gap-3 w-full max-w-sm">
             {expenseDeviceUuid && (
               <button
                 type="button"
                 onClick={() => navigate(`/review?expense=${expenseDeviceUuid}`)}
-                className="min-h-11 ps-6 pe-6 py-3 bg-primary-600 text-white rounded-xl font-medium hover:bg-primary-700 dark:bg-primary-700 dark:hover:bg-primary-600 focus-ring transition-ui"
+                className="min-h-12 ps-6 pe-6 py-3 bg-primary-600 text-white rounded-xl font-medium hover:bg-primary-700 dark:bg-primary-700 dark:hover:bg-primary-600 focus-ring transition-ui"
               >
                 {t('recorder.review_expense')}
               </button>
             )}
-            <button
-              type="button"
-              onClick={reRecord}
-              className="min-h-11 min-w-[120px] ps-6 pe-6 py-3 bg-surface-secondary hover:bg-gray-200 dark:hover:bg-gray-700 text-content-primary rounded-lg font-medium focus-ring-secondary transition-ui"
-            >
-              {t('recorder.re_record')}
-            </button>
+            {maxDurationReached && (
+              <button
+                type="button"
+                onClick={handleContinue}
+                className="min-h-12 ps-6 pe-6 py-3 bg-red-600 text-white rounded-xl font-medium hover:bg-red-700 dark:bg-red-700 dark:hover:bg-red-600 focus-ring transition-ui"
+              >
+                {t('recorder.continue_recording')}
+              </button>
+            )}
+
+            {/* Re-record with confirmation */}
+            {!showReRecordConfirm ? (
+              <button
+                type="button"
+                onClick={() => setShowReRecordConfirm(true)}
+                className="min-h-11 min-w-[120px] ps-6 pe-6 py-3 bg-surface-secondary hover:bg-gray-200 dark:hover:bg-gray-700 text-content-primary rounded-lg font-medium focus-ring-secondary transition-ui"
+              >
+                {t('recorder.re_record')}
+              </button>
+            ) : (
+              <div className="p-4 bg-surface-secondary rounded-lg border border-border-default space-y-3">
+                <p className="text-sm text-content-primary text-center">{t('recorder.confirm_re_record')}</p>
+                <div className="flex gap-3">
+                  <button
+                    type="button"
+                    onClick={reRecord}
+                    className="flex-1 min-h-11 py-2 bg-red-600 text-white rounded-lg font-medium text-sm hover:bg-red-700 focus-ring transition-ui"
+                  >
+                    {t('recorder.confirm_re_record_yes')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowReRecordConfirm(false)}
+                    className="flex-1 min-h-11 py-2 bg-surface-elevated text-content-primary rounded-lg font-medium text-sm border border-border-default hover:bg-gray-100 dark:hover:bg-gray-700 focus-ring-secondary transition-ui"
+                  >
+                    {t('recorder.confirm_re_record_no')}
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </>
       )}
 
       {camera_capture_enabled && expenseDeviceUuid && (
-        <div className="mt-12 border-t border-border-default pt-8 w-full text-start">
+        <div className="mt-8 border-t border-border-default pt-6 w-full text-start">
           <CameraCapture expenseDeviceUuid={expenseDeviceUuid} />
         </div>
       )}

@@ -60,6 +60,7 @@ export function SettingsPage() {
   const { theme, setTheme } = useTheme();
   const entries = useLogger();
   const [showLogs, setShowLogs] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [showStatusLabels, setShowStatusLabels] = useState(
     () => localStorage.getItem(SHOW_LABELS_KEY) !== 'false'
   );
@@ -71,9 +72,8 @@ export function SettingsPage() {
   };
 
   const handleLogout = () => {
-    if (window.confirm(t('settings.logout_confirm'))) {
-      logout();
-    }
+    logout();
+    setShowLogoutConfirm(false);
   };
 
   return (
@@ -112,15 +112,36 @@ export function SettingsPage() {
           <p className="text-xs font-semibold uppercase tracking-wider text-content-secondary mb-2 ps-1">
             {t('settings.account')}
           </p>
-          <div className="flex items-center justify-between py-3 ps-4 pe-4 bg-surface-elevated rounded-xl border border-border-default">
-            <span className="text-sm font-medium text-content-primary truncate">{employee.name}</span>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="ms-4 flex-shrink-0 min-h-9 ps-4 pe-4 py-2 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-ui focus-ring"
-            >
-              {t('settings.logout')}
-            </button>
+          <div className="bg-surface-elevated rounded-xl border border-border-default">
+            <div className="flex items-center justify-between py-3 ps-4 pe-4">
+              <span className="text-sm font-medium text-content-primary truncate">{employee.name}</span>
+              {!showLogoutConfirm ? (
+                <button
+                  type="button"
+                  onClick={() => setShowLogoutConfirm(true)}
+                  className="ms-4 flex-shrink-0 min-h-9 ps-4 pe-4 py-2 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-ui focus-ring"
+                >
+                  {t('settings.logout')}
+                </button>
+              ) : (
+                <div className="ms-4 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="min-h-9 ps-3 pe-3 py-1.5 text-sm font-medium bg-red-600 text-white rounded-lg hover:bg-red-700 transition-ui focus-ring"
+                  >
+                    {t('settings.logout_yes')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowLogoutConfirm(false)}
+                    className="min-h-9 ps-3 pe-3 py-1.5 text-sm font-medium text-content-primary bg-surface-secondary rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-ui focus-ring-secondary"
+                  >
+                    {t('settings.logout_no')}
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </section>
       )}
@@ -161,7 +182,8 @@ export function SettingsPage() {
         </div>
       </section>
 
-      {/* Event Log */}
+      {/* Event Log — admin/support only */}
+      {localStorage.getItem('pillars-debug-mode') && (
       <section>
         <button
           type="button"
@@ -220,6 +242,7 @@ export function SettingsPage() {
           </div>
         )}
       </section>
+      )}
 
     </div>
   );

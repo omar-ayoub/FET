@@ -42,7 +42,8 @@ export function ReviewPage() {
   }, [expenseUuid]);
 
   const handleConfirmed = () => {
-    navigate('/expenses');
+    const wasEditing = expense && expense.status !== 'draft';
+    navigate(wasEditing ? '/expenses' : '/record');
   };
 
   const handleCancel = () => {

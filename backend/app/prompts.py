@@ -52,9 +52,8 @@ ALLOWED_CATEGORIES: list[str] = [
 # financial vocabulary, and store/product names. NOT a full system prompt.
 
 TRANSCRIPTION_HINT: str = (
-    "هذا تسجيل صوتي لمصاريف شركة بالعامية المصرية. "
-    "قد يذكر المتحدث مبالغ مالية، أماكن تسوق، وأصناف مشتريات. "
-    "This is Egyptian Arabic dialect for expense recording."
+    "كارفور، سبينس، مترو، جنيه، ألف، فلوس، اشتريت، دفعت، "
+    "فاتورة، مطعم، بنزين، كاميرا، ورق، كراسي، مشروع."
 )
 
 
@@ -73,6 +72,14 @@ vendor = the STORE or PERSON who received the money.
         Examples: Carrefour, Metro, Spinneys, a supplier's name, a taxi service.
 product = WHAT was bought (paper, coffee, chairs, printing). NEVER put in vendor field.
 Rule: if the speaker says WHAT they bought but NOT WHERE → vendor must be null.
+
+── ITEM DESCRIPTION (what was purchased) ────────────────────────────────
+description = WHAT was bought. Capture the product or item name.
+• 'اشتريت receiver من بيتك بـ 4500'  → description='receiver'
+• 'اشتريت ورق بخمسمية'               → description='ورق'
+• 'اشتريت كراسي بألفين'              → description='كراسي'
+• 'دفعت فاتورة المطعم'               → description=null (service, not a specific item)
+• 'دفعت على أكل'                     → description=null (general food expense)
 
 ── WHEN VENDOR IS NULL (no store mentioned) ─────────────────────────────
 • 'اشتريت ورق بخمسمية'          → vendor=null  (bought paper, store unknown)
@@ -102,6 +109,7 @@ Return ONLY valid JSON:
 {{
   "amount": number (required, > 0),
   "vendor": string or null (null when no store mentioned),
+  "description": string or null (the item/product name, null when not a specific item),
   "category": one of the allowed categories (required),
   "project": string or null,
   "notes": string or null,

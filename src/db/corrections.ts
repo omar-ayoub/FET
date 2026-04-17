@@ -1,14 +1,10 @@
 import { db } from './database';
-import { generateUUID } from './uuid';
 import type { LocalCorrection, CreateCorrectionInput } from './types';
 
 export async function createCorrection(
   data: CreateCorrectionInput
-): Promise<string> {
-  const id = generateUUID();
-
+): Promise<number> {
   const correction: LocalCorrection = {
-    id,
     expense_device_uuid: data.expense_device_uuid,
     field_name: data.field_name,
     original_value: data.original_value,
@@ -17,8 +13,8 @@ export async function createCorrection(
     created_at: new Date(),
   };
 
-  await db.corrections.add(correction);
-  return id;
+  const id = await db.corrections.add(correction);
+  return id as number;
 }
 
 export async function getCorrectionsByExpense(
@@ -30,7 +26,7 @@ export async function getCorrectionsByExpense(
     .toArray();
 }
 
-export async function markCorrectionSynced(id: string): Promise<void> {
+export async function markCorrectionSynced(id: number): Promise<void> {
   await db.corrections.update(id, { is_synced: 1 });
 }
 

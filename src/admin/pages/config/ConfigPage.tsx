@@ -31,6 +31,9 @@ export function ConfigPage() {
   const [saving, setSaving] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
 
+  const [newCategory, setNewCategory] = useState('');
+  const [categoryError, setCategoryError] = useState('');
+
   useEffect(() => {
     adminApi<{ configs: ConfigEntry[] }>('/admin/config')
       .then((res) => {
@@ -56,13 +59,34 @@ export function ConfigPage() {
     setSaving(null);
   };
 
+  const handleAddCategory = () => {
+    const trimmed = newCategory.trim();
+    if (!trimmed) return;
+    const current: string[] = editValues['ai.allowed_categories'] || [];
+    const normalized = trimmed.toLowerCase().replace(/\s+/g, '_');
+    if (current.some((c) => c.toLowerCase().replace(/\s+/g, '_') === normalized)) {
+      setCategoryError(t('admin.config.category_exists'));
+      return;
+    }
+    setCategoryError('');
+    setEditValues({ ...editValues, ['ai.allowed_categories']: [...current, trimmed] });
+    setNewCategory('');
+  };
+
+  const handleRemoveCategory = (index: number) => {
+    const current: string[] = editValues['ai.allowed_categories'] || [];
+    setEditValues({
+      ...editValues,
+      ['ai.allowed_categories']: current.filter((_, i) => i !== index),
+    });
+  };
+
   const filteredConfigs = configs.filter((c) => c.category === activeTab);
 
   const renderValue = (config: ConfigEntry) => {
     const key = config.config_key;
     const value = editValues[key];
 
-    // Boolean → toggle
     if (typeof value === 'boolean') {
       return (
         <button
@@ -80,7 +104,56 @@ export function ConfigPage() {
       );
     }
 
-    // Array (categories) → textarea as JSON
+    if (key === 'ai.allowed_categories') {
+      const categories: string[] = value || [];
+      return (
+        <div>
+          <div className="flex flex-wrap gap-2 mb-4">
+            {categories.map((cat, i) => (
+              <span
+                key={cat}
+                className="inline-flex items-center gap-1.5 ps-3 pe-2 py-1.5 text-sm rounded-full bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300 border border-primary-200 dark:border-primary-800"
+              >
+                {cat}
+                <button
+                  type="button"
+                  onClick={() => handleRemoveCategory(i)}
+                  className="w-5 h-5 flex items-center justify-center rounded-full hover:bg-primary-200 dark:hover:bg-primary-800 transition-ui"
+                  aria-label={t('admin.config.remove_category')}
+                >
+                  <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </span>
+            ))}
+          </div>
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={newCategory}
+              onChange={(e) => { setNewCategory(e.target.value); setCategoryError(''); }}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddCategory(); } }}
+              placeholder={t('admin.config.add_category_placeholder')}
+              className="flex-1 px-3 py-2 text-sm rounded-lg border border-border-default bg-surface-primary text-content-primary focus-ring-input"
+              dir="auto"
+            />
+            <button
+              type="button"
+              onClick={handleAddCategory}
+              disabled={!newCategory.trim()}
+              className="px-4 py-2 text-sm font-medium rounded-lg bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-40 disabled:cursor-not-allowed transition-ui"
+            >
+              {t('admin.config.add_category')}
+            </button>
+          </div>
+          {categoryError && (
+            <p className="text-xs text-red-600 dark:text-red-400 mt-1.5">{categoryError}</p>
+          )}
+        </div>
+      );
+    }
+
     if (Array.isArray(value)) {
       return (
         <textarea
@@ -97,7 +170,6 @@ export function ConfigPage() {
       );
     }
 
-    // Number
     if (typeof value === 'number') {
       return (
         <input
@@ -110,7 +182,6 @@ export function ConfigPage() {
       );
     }
 
-    // Long string (prompts) → textarea
     if (typeof value === 'string' && value.length > 100) {
       return (
         <textarea
@@ -123,7 +194,6 @@ export function ConfigPage() {
       );
     }
 
-    // Short string
     return (
       <input
         type="text"

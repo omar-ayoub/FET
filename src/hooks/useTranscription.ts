@@ -50,6 +50,7 @@ export function useTranscription(): UseTranscriptionReturn {
         aiExtraction = {
           amount: result.expense.amount,
           vendor: result.expense.vendor,
+          description: result.expense.description ?? null,
           category: mapCategory(result.expense.category),
           project: result.expense.project,
           notes: result.expense.notes,

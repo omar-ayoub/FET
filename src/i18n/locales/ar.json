@@ -59,6 +59,11 @@
     "transcription_label": "النسخة الصوتية",
     "offline_transcription_notice": "أنت غير متصل. سيتوفر النسخ عند إعادة الاتصال.",
     "transcribe_now": "نسخ الآن",
+    "continue_recording": "متابعة التسجيل",
+    "max_reached_info": "تم الوصول للحد الأقصى. يمكنك متابعة التسجيل أو المراجعة الآن.",
+    "confirm_re_record": "سيتم حذف التسجيل الحالي.",
+    "confirm_re_record_yes": "حذف وإعادة التسجيل",
+    "confirm_re_record_no": "الإبقاء عليه",
     "error": {
       "permission_denied": "يلزم الوصول إلى الميكروفون. يرجى تفعيله من إعدادات جهازك.",
       "no_microphone": "لم يتم العثور على ميكروفون في هذا الجهاز.",
@@ -91,6 +96,8 @@
     "no_transcription": "لا توجد نسخة صوتية",
     "amount_label": "المبلغ",
     "amount_placeholder": "0.00",
+    "description_label": "الصنف / الوصف",
+    "description_placeholder": "ما الذي تم شراؤه؟",
     "vendor_label": "التاجر",
     "vendor_placeholder": "مثال: كارفور",
     "category_label": "الفئة",
@@ -105,9 +112,14 @@
     "confirm_quick": "الذكاء الاصطناعي ملأها — إرسال",
     "confirm_disabled_hint": "يلزم إدخال المبلغ والتاجر",
     "cancel_button": "إلغاء",
+    "back_to_expenses": "العودة إلى المصروفات",
     "saved": "تم الحفظ!",
     "paid_personal_label": "دفع من أموالي الخاصة",
     "paid_personal_hint": "اضغط هنا لو دفعت من جيبك الخاص، مش من صندوق الشركة.",
+    "transcription_show": "عرض النص الأصلي",
+    "transcription_hide": "إخفاء النص",
+    "category_more": "المزيد…",
+    "ai_prefilled_notice": "تم ملء هذه البيانات بواسطة الذكاء الاصطناعي — راجع وأكد",
     "category": {
       "food_beverage": "أغذية ومشروبات",
       "transport": "مواصلات",
@@ -124,7 +136,12 @@
     "empty_body": "المصروفات التي تسجلها ستظهر هنا.",
     "empty_cta": "سجّل أول مصروف",
     "legend_title": "دلالة الألوان",
-    "legend_dismiss": "فهمت"
+    "legend_dismiss": "فهمت",
+    "permanently_failed_help": "فشل المزامنة بعد عدة محاولات. حاول المزامنة مرة أخرى أو احذف هذا الإدخال.",
+    "delete_expense": "إزالة",
+    "confirm_delete": "إزالة هذا المصروف؟",
+    "confirm_delete_yes": "إزالة",
+    "confirm_delete_no": "إلغاء"
   },
   "autocomplete": {
     "no_results": "لا توجد نتائج"
@@ -145,7 +162,9 @@
     "no_logs": "لا توجد أحداث مسجلة بعد",
     "expenses_display": "عرض المصروفات",
     "show_status_labels": "عرض تسميات الحالة",
-    "show_status_labels_hint": "إظهار نص الحالة على كل بطاقة مصروف"
+    "show_status_labels_hint": "إظهار نص الحالة على كل بطاقة مصروف",
+    "logout_yes": "نعم، تسجيل الخروج",
+    "logout_no": "إلغاء"
   },
   "sync": {
     "status": "حالة المزامنة",

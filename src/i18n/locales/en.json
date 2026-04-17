@@ -59,6 +59,11 @@
     "transcription_label": "Transcription",
     "offline_transcription_notice": "You are offline. Transcription will be available when you reconnect.",
     "transcribe_now": "Transcribe Now",
+    "continue_recording": "Continue Recording",
+    "max_reached_info": "Maximum length reached. Continue or review now.",
+    "confirm_re_record": "This will delete your current recording.",
+    "confirm_re_record_yes": "Delete & Re-record",
+    "confirm_re_record_no": "Keep it",
     "error": {
       "permission_denied": "Microphone access is required. Please enable it in your device settings.",
       "no_microphone": "No microphone found on this device.",
@@ -91,6 +96,8 @@
     "no_transcription": "No transcription available",
     "amount_label": "Amount",
     "amount_placeholder": "0.00",
+    "description_label": "Item / Description",
+    "description_placeholder": "What was purchased?",
     "vendor_label": "Vendor",
     "vendor_placeholder": "e.g., Carrefour",
     "category_label": "Category",
@@ -105,9 +112,14 @@
     "confirm_quick": "AI got it right — Send",
     "confirm_disabled_hint": "Amount and vendor are required",
     "cancel_button": "Cancel",
+    "back_to_expenses": "Back to expenses",
     "saved": "Saved!",
     "paid_personal_label": "Paid with personal funds",
     "paid_personal_hint": "Tap when you paid from your own pocket, not the company's cash.",
+    "transcription_show": "Show original transcription",
+    "transcription_hide": "Hide transcription",
+    "category_more": "More…",
+    "ai_prefilled_notice": "AI filled this form — review and confirm",
     "category": {
       "food_beverage": "Food & Beverage",
       "transport": "Transport",
@@ -124,7 +136,12 @@
     "empty_body": "Your recorded expenses appear here.",
     "empty_cta": "Record your first expense",
     "legend_title": "Status colors",
-    "legend_dismiss": "Got it"
+    "legend_dismiss": "Got it",
+    "permanently_failed_help": "Sync failed after multiple attempts. Try syncing again or remove this entry.",
+    "delete_expense": "Remove",
+    "confirm_delete": "Remove this expense?",
+    "confirm_delete_yes": "Remove",
+    "confirm_delete_no": "Cancel"
   },
   "autocomplete": {
     "no_results": "No matches found"
@@ -145,7 +162,9 @@
     "no_logs": "No events recorded yet",
     "expenses_display": "Expenses Display",
     "show_status_labels": "Show status labels",
-    "show_status_labels_hint": "Show status text on each expense card"
+    "show_status_labels_hint": "Show status text on each expense card",
+    "logout_yes": "Yes, Logout",
+    "logout_no": "Cancel"
   },
   "sync": {
     "status": "Sync status",

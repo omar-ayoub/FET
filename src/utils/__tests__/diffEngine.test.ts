@@ -5,6 +5,7 @@ import type { AIExtractionSnapshot } from '../../db/types';
 interface ExpenseReviewFormState {
   amount: number;
   vendor: string;
+  description: string;
   category: string;
   customCategory: string;
   project: string;
@@ -15,15 +16,18 @@ describe('diffEngine', () => {
   const aiSnapshot: AIExtractionSnapshot = {
     amount: 100,
     vendor: 'Café Abc',
+    description: null,
     category: 'food_beverage',
     project: 'Project Alpha',
     notes: 'Team lunch',
+    paid_with_personal_funds: false,
   };
 
   it('creates correction for vendor case difference', () => {
     const userState: ExpenseReviewFormState = {
       amount: 100,
       vendor: 'Café ABC',
+      description: '',
       category: 'food_beverage',
       customCategory: '',
       project: 'Project Alpha',
@@ -42,6 +46,7 @@ describe('diffEngine', () => {
     const userState: ExpenseReviewFormState = {
       amount: 104, // 4% change
       vendor: 'Café Abc',
+      description: '',
       category: 'food_beverage',
       customCategory: '',
       project: 'Project Alpha',
@@ -58,6 +63,7 @@ describe('diffEngine', () => {
     const userState: ExpenseReviewFormState = {
       amount: 110, // 10% change
       vendor: 'Café Abc',
+      description: '',
       category: 'food_beverage',
       customCategory: '',
       project: 'Project Alpha',
@@ -76,14 +82,17 @@ describe('diffEngine', () => {
     const aiNullAmount: AIExtractionSnapshot = {
       amount: null,
       vendor: 'Café Abc',
+      description: null,
       category: 'food_beverage',
       project: null,
       notes: null,
+      paid_with_personal_funds: false,
     };
 
     const userState: ExpenseReviewFormState = {
       amount: 50,
       vendor: 'Café Abc',
+      description: '',
       category: 'food_beverage',
       customCategory: '',
       project: '',
@@ -102,6 +111,7 @@ describe('diffEngine', () => {
     const userState: ExpenseReviewFormState = {
       amount: 100,
       vendor: 'Café Abc',
+      description: '',
       category: 'food_beverage',
       customCategory: '',
       project: 'Project Alpha',
@@ -117,6 +127,7 @@ describe('diffEngine', () => {
     const userState: ExpenseReviewFormState = {
       amount: 100,
       vendor: 'Café Abc',
+      description: '',
       category: 'transport',
       customCategory: '',
       project: 'Project Alpha',
@@ -135,6 +146,7 @@ describe('diffEngine', () => {
     const userState: ExpenseReviewFormState = {
       amount: 100,
       vendor: 'Café Abc',
+      description: '',
       category: 'other',
       customCategory: 'Custom Category',
       project: 'Project Alpha',
@@ -153,6 +165,7 @@ describe('diffEngine', () => {
     const userState: ExpenseReviewFormState = {
       amount: 100,
       vendor: 'Café Abc',
+      description: '',
       category: 'food_beverage',
       customCategory: '',
       project: 'Project Beta',
@@ -171,6 +184,7 @@ describe('diffEngine', () => {
     const userState: ExpenseReviewFormState = {
       amount: 100,
       vendor: 'Café Abc',
+      description: '',
       category: 'food_beverage',
       customCategory: '',
       project: 'Project Alpha',
@@ -189,6 +203,7 @@ describe('diffEngine', () => {
     const userState: ExpenseReviewFormState = {
       amount: 120, // 20% change > 5%
       vendor: 'Café XYZ',
+      description: '',
       category: 'transport',
       customCategory: '',
       project: 'Project Beta',
@@ -198,7 +213,7 @@ describe('diffEngine', () => {
     const corrections = diffEngine(aiSnapshot, userState, 'test-uuid');
 
     expect(corrections.length).toBeGreaterThan(2);
-    
+
     const fieldNames = corrections.map(c => c.field_name);
     expect(fieldNames).toContain('vendor');
     expect(fieldNames).toContain('amount');
@@ -211,6 +226,7 @@ describe('diffEngine', () => {
     const userState: ExpenseReviewFormState = {
       amount: 110,
       vendor: 'Café ABC',
+      description: '',
       category: 'food_beverage',
       customCategory: '',
       project: 'Project Alpha',

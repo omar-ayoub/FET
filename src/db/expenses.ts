@@ -33,6 +33,7 @@ export async function createExpense(
     extracted_data: data.extracted_data ?? null,
     ai_extraction: null,
     raw_transcription: null,
+    paid_with_personal_funds: data.paid_with_personal_funds ?? false,
     status: 'draft',
     synced_at: null,
     created_at: now,

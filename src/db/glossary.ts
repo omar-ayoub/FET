@@ -1,12 +1,8 @@
 import { db } from './database';
-import { generateUUID } from './uuid';
 import type { LocalGlossaryEntry, CreateGlossaryInput, UpdateGlossaryInput } from './types';
 
-export async function createEntry(data: CreateGlossaryInput): Promise<string> {
-  const id = generateUUID();
-
+export async function createEntry(data: CreateGlossaryInput): Promise<number> {
   const entry: LocalGlossaryEntry = {
-    id,
     field_name: data.field_name,
     canonical_value: data.canonical_value,
     aliases: data.aliases ?? [],
@@ -15,8 +11,8 @@ export async function createEntry(data: CreateGlossaryInput): Promise<string> {
     created_at: new Date(),
   };
 
-  await db.entityGlossary.add(entry);
-  return id;
+  const id = await db.entityGlossary.add(entry);
+  return id as number;
 }
 
 export async function getEntriesByField(
@@ -29,7 +25,7 @@ export async function getEntriesByField(
   return entries.reverse();
 }
 
-export async function incrementUsageCount(id: string): Promise<void> {
+export async function incrementUsageCount(id: number): Promise<void> {
   const entry = await db.entityGlossary.get(id);
   if (entry) {
     await db.entityGlossary.update(id, {
@@ -39,7 +35,7 @@ export async function incrementUsageCount(id: string): Promise<void> {
 }
 
 export async function updateEntry(
-  id: string,
+  id: number,
   data: UpdateGlossaryInput
 ): Promise<void> {
   await db.entityGlossary.update(id, data as Partial<LocalGlossaryEntry>);
