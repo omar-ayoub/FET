@@ -28,8 +28,15 @@ export function BiometricEnrollPrompt({ onDismiss }: BiometricEnrollPromptProps)
 
       await beginRegistration(token);
       onDismiss();
-    } catch (err) {
-      setError('Failed to enable biometric');
+    } catch (err: any) {
+      const msg: string = err?.name ?? err?.message ?? String(err);
+      if (msg === 'NotAllowedError' || msg.includes('cancel') || msg.includes('abort')) {
+        setError('Biometric setup was cancelled. Tap "Enable" to try again.');
+      } else if (msg === 'InvalidStateError') {
+        setError('A credential already exists for this device. Try logging in with biometrics instead.');
+      } else {
+        setError(`Setup failed: ${msg}`);
+      }
       console.error('Biometric enrollment failed:', err);
     } finally {
       setIsLoading(false);
