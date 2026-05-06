@@ -1,0 +1,35 @@
+{
+    "items": [
+        {
+            "uuid": "78ec8d85-965c-4615-b9cd-496c00f15c24",
+            "created_at": "2026-05-05T08:14:57.868672Z",
+            "updated_at": "2026-05-05T20:31:49.529356Z",
+            "synced_at": "2026-05-05T20:31:49.529356Z",
+            "employee": {
+                "id": 4,
+                "name": "Smoke Employee"
+            },
+            "amount": 15.0,
+            "currency": "EGP",
+            "vendor": "\u0645\u0646\u0635\u0648\u0631",
+            "category": "food_beverage",
+            "notes": null,
+            "own_money": null,
+            "status": "completed",
+            "raw_transcription": "\u0627\u0634\u062a\u0631\u064a\u062a \u0642\u0647\u0648\u0629 \u0645\u0646 \u0639\u0646\u062f \u0645\u0646\u0635\u0648\u0631 \u0628\u062e\u0645\u0633\u062a\u0627\u0634\u0631 \u062c\u0646\u064a\u0647.",
+            "ai_extracted": {
+                "amount": 15.0,
+                "vendor": "\u0645\u0646\u0635\u0648\u0631",
+                "category": "food_beverage",
+                "notes": null
+            },
+            "corrections_count": 0,
+            "corrections": [],
+            "ai_usage": null,
+            "audio_url": "http://omarahmedayoub.xyz/api/integration/v1/files/NzhlYzhkODUtOTY1Yy00NjE1LWI5Y2QtNDk2YzAwZjE1YzI0OmF1ZGlvOjE3NzgwMTQzMjM.5fce7682f2994867d327b1675b321bac832ff90cdaf6b5074da5b5272e337101",
+            "image_url": null
+        }
+    ],
+    "next_cursor": null,
+    "total": 1
+}

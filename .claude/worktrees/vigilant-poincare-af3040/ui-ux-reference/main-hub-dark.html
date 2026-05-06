@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pillars – الرئيسية (Dark Mode)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            ink: { 900: "#0e1513", 700: "#384541", 500: "#6b7874", 300: "#b6bfbc", 100: "#e4e8e6", 50: "#f4f6f5" },
+            paper: { DEFAULT: "#fbfbfa", raised: "#ffffff", sunk: "#f1f3f1" },
+            brand: { 900: "#0a4f3c", 700: "#127a5f", 500: "#1aa37f", 300: "#8fd9c6", 100: "#dff3ec" },
+            success: { fg: "#0f6b4e", bg: "#dff3ec" },
+            warning: { fg: "#8a5a00", bg: "#fdeccb" },
+            danger: { fg: "#a4231e", bg: "#fbe2e0" },
+            dark: { paper: "#0e1513", raised: "#17201d", sunk: "#0a0f0d", ink900: "#f1f3f1", ink700: "#c9d1ce", ink500: "#8a938f" },
+          },
+          fontFamily: { sans: ['"IBM Plex Sans Arabic"', '"IBM Plex Sans"', "system-ui", "sans-serif"] },
+          fontSize: {
+            caption: ["0.8125rem", { lineHeight: "1.25rem" }],
+            body: ["0.9375rem", { lineHeight: "1.5rem" }],
+            "body-lg": ["1.0625rem", { lineHeight: "1.625rem" }],
+            h3: ["1.25rem", { lineHeight: "1.75rem" }],
+            h2: ["1.5rem", { lineHeight: "2rem" }],
+            h1: ["2rem", { lineHeight: "2.375rem" }],
+            amount: ["2.5rem", { lineHeight: "1", letterSpacing: "-0.02em" }],
+          },
+          borderRadius: { DEFAULT: "8px", md: "12px", lg: "16px", xl: "20px", pill: "9999px" },
+          boxShadow: {
+            e1: "0 1px 2px rgba(0,0,0,0.06), 0 2px 6px rgba(0,0,0,0.04)",
+            e2: "0 2px 4px rgba(0,0,0,0.06), 0 8px 16px rgba(0,0,0,0.06)",
+            sheet: "0 -8px 24px rgba(0,0,0,0.08)",
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: "IBM Plex Sans Arabic", "IBM Plex Sans", system-ui, sans-serif; }
+    @keyframes recordPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+    .record-pulse { animation: recordPulse 1s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) { .record-pulse { animation: none; } }
+  </style>
+</head>
+<body class="dark:bg-dark-paper dark:text-dark-ink900 bg-paper text-ink-900 min-h-screen flex flex-col">
+
+<!-- Header -->
+<header class="flex justify-between items-center px-6 py-4 w-full dark:border-dark-sunk border-b border-ink-100">
+  <h1 class="font-sans font-semibold text-h3 dark:text-dark-ink900 text-ink-900">بيلرز</h1>
+  <div class="flex items-center gap-1.5 px-3 py-1 rounded-pill bg-success-bg">
+    <div class="w-1.5 h-1.5 rounded-full bg-success-fg"></div>
+    <span class="font-sans font-medium text-caption text-success-fg">متصل</span>
+  </div>
+</header>
+
+<!-- Main content -->
+<main class="flex-1 flex flex-col px-6 pt-8 pb-28">
+  <!-- Hero section -->
+  <section class="flex-1 flex flex-col items-center justify-center py-12 space-y-6">
+    <!-- Mic button -->
+    <div class="flex flex-col items-center gap-4">
+      <button class="w-48 h-48 rounded-pill bg-brand-500 shadow-e2 flex flex-col items-center justify-center text-white font-sans font-semibold active:bg-brand-700 active:scale-[0.96] transition-all">
+        <svg class="w-20 h-20 mb-3" fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 1C6.48 1 2 4.58 2 9v11c0 4.42 4.48 8 10 8s10-3.58 10-8V9c0-4.42-4.48-8-10-8zm0 18c-4.41 0-8-2.59-8-6h16c0 3.41-3.59 6-8 6zm0-10c-2.21 0-4 1.79-4 4h8c0-2.21-1.79-4-4-4z"/>
+        </svg>
+        <span class="text-body-lg">اضغط واتكلم</span>
+      </button>
+
+      <!-- Secondary action -->
+      <button class="flex items-center gap-2 font-sans font-medium text-body dark:text-dark-ink700 text-ink-700 hover:text-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+        صور الفاتورة
+      </button>
+    </div>
+  </section>
+
+  <!-- Recent expenses -->
+  <section class="mt-8 space-y-4">
+    <div class="flex justify-between items-end">
+      <h3 class="font-sans font-semibold text-h2 dark:text-dark-ink900 text-ink-900">آخر المصاريف</h3>
+      <button class="font-sans font-medium text-body text-brand-700 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500">عرض الكل</button>
+    </div>
+
+    <!-- Activity item 1 -->
+    <div class="dark:bg-dark-raised bg-paper-raised rounded-lg p-4 flex items-center gap-4 dark:border-dark-sunk border border-ink-100">
+      <div class="dark:bg-dark-sunk bg-ink-50 w-11 h-11 rounded-pill flex items-center justify-center flex-shrink-0">
+        <svg class="w-6 h-6 dark:text-dark-ink700 text-ink-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="font-sans font-semibold text-body-lg dark:text-dark-ink900 text-ink-900 truncate">أمازون</div>
+        <div class="font-sans font-medium text-caption dark:text-dark-ink500 text-ink-500 mt-0.5">إلكترونيات</div>
+      </div>
+      <div class="text-right flex-shrink-0">
+        <div class="font-sans font-semibold text-body-lg dark:text-dark-ink900 text-ink-900">٢٤٩ ج.م</div>
+        <span role="status" aria-live="polite" class="flex items-center gap-1 mt-1 justify-end">
+          <svg class="w-4 h-4 text-success-fg" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+          <span class="font-sans font-medium text-caption text-success-fg">تم الحفظ</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Activity item 2 -->
+    <div class="dark:bg-dark-raised bg-paper-raised rounded-lg p-4 flex items-center gap-4 dark:border-dark-sunk border border-ink-100">
+      <div class="dark:bg-dark-sunk bg-ink-50 w-11 h-11 rounded-pill flex items-center justify-center flex-shrink-0">
+        <svg class="w-6 h-6 dark:text-dark-ink700 text-ink-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 2m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="font-sans font-semibold text-body-lg dark:text-dark-ink900 text-ink-900 truncate">مطعم الفرن</div>
+        <div class="font-sans font-medium text-caption dark:text-dark-ink500 text-ink-500 mt-0.5">طعام وشراب</div>
+      </div>
+      <div class="text-right flex-shrink-0">
+        <div class="font-sans font-semibold text-body-lg dark:text-dark-ink900 text-ink-900">٨٢ ج.م</div>
+        <span role="status" aria-live="polite" class="flex items-center gap-1 mt-1 justify-end">
+          <svg class="w-4 h-4 text-warning-fg" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+          <span class="font-sans font-medium text-caption text-warning-fg">في الانتظار</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Activity item 3 -->
+    <div class="dark:bg-dark-raised bg-paper-raised rounded-lg p-4 flex items-center gap-4 dark:border-dark-sunk border border-ink-100">
+      <div class="dark:bg-dark-sunk bg-ink-50 w-11 h-11 rounded-pill flex items-center justify-center flex-shrink-0">
+        <svg class="w-6 h-6 dark:text-dark-ink700 text-ink-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2-10H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V5a2 2 0 00-2-2z"></path></svg>
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="font-sans font-semibold text-body-lg dark:text-dark-ink900 text-ink-900 truncate">أوبر</div>
+        <div class="font-sans font-medium text-caption dark:text-dark-ink500 text-ink-500 mt-0.5">مواصلات</div>
+      </div>
+      <div class="text-right flex-shrink-0">
+        <div class="font-sans font-semibold text-body-lg dark:text-dark-ink900 text-ink-900">١٨ ج.م</div>
+        <span role="status" aria-live="polite" class="flex items-center gap-1 mt-1 justify-end">
+          <svg class="w-4 h-4 text-success-fg" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+          <span class="font-sans font-medium text-caption text-success-fg">تم الحفظ</span>
+        </span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Bottom navigation -->
+<nav class="fixed bottom-0 left-0 right-0 flex justify-around items-center px-4 py-4 dark:bg-dark-raised bg-paper-raised dark:border-dark-sunk border-t border-ink-100">
+  <button class="flex flex-col items-center gap-1.5 font-sans font-medium text-caption dark:text-dark-ink500 text-ink-500 hover:text-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12a9 9 0 1118 0 9 9 0 01-18 0z"></path></svg>
+    الرئيسية
+  </button>
+
+  <button class="flex flex-col items-center gap-1.5 font-sans font-medium text-caption dark:text-dark-ink500 text-ink-500 hover:text-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500">
+    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+      <path d="M12 1C6.48 1 2 4.58 2 9v11c0 4.42 4.48 8 10 8s10-3.58 10-8V9c0-4.42-4.48-8-10-8zm0 18c-4.41 0-8-2.59-8-6h16c0 3.41-3.59 6-8 6zm0-10c-2.21 0-4 1.79-4 4h8c0-2.21-1.79-4-4-4z"/>
+    </svg>
+    تسجيل
+  </button>
+
+  <button class="flex flex-col items-center gap-1.5 font-sans font-medium text-caption dark:text-dark-ink500 text-ink-500 hover:text-brand-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 2m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+    السجل
+  </button>
+</nav>
+
+<!-- Dark mode reference note -->
+<div style="position: fixed; top: 0; right: 0; font-size: 10px; color: rgba(201, 209, 206, 0.5); padding: 8px; pointer-events: none; background: rgba(14, 21, 19, 0.7); border-radius: 4px; margin: 8px;">
+  DARK MODE REFERENCE
+</div>
+
+</body>
+</html>

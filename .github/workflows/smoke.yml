@@ -1,0 +1,42 @@
+name: Production Smoke Tests
+
+on:
+  workflow_run:
+    workflows: ["Deploy"]
+    types:
+      - completed
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    if: ${{ github.event.workflow_run.conclusion == 'success' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install httpx pytest pytest-asyncio
+
+      - name: Run smoke tests
+        env:
+          SMOKE_BASE_URL: ${{ secrets.SMOKE_BASE_URL }}
+          SMOKE_EMPLOYEE_PIN: ${{ secrets.SMOKE_EMPLOYEE_PIN }}
+          SMOKE_ADMIN_PIN: ${{ secrets.SMOKE_ADMIN_PIN }}
+          SMOKE_ADMIN_PASSWORD: ${{ secrets.SMOKE_ADMIN_PASSWORD }}
+        run: |
+          pytest backend/tests/smoke/ -v \
+            --junitxml=backend/tests/smoke/results/smoke-results.xml \
+            --tb=short
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-results
+          path: backend/tests/smoke/results/smoke-results.xml

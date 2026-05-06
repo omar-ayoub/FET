@@ -1,0 +1,12 @@
+services:
+  api:
+    volumes:
+      - ./backend:/app
+    command: ["sh", "-c", "./prestart.sh uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"]
+    environment:
+      PILLARS_DATABASE_URL: "postgresql+psycopg://fet_user:FetProd2026VpsSecure@db:5432/fet_db"
+      TEST_DATABASE_URL: "postgresql+psycopg://fet_user:FetProd2026VpsSecure@db:5432/fet_test"
+
+  db:
+    ports:
+      - "5432:5432"

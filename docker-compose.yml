@@ -1,0 +1,64 @@
+services:
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: pillars-api
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      TEST_DATABASE_URL: "postgresql+psycopg://pillars:dev_password@db:5432/pillars_test"
+    volumes:
+      - uploads_data:/app/uploads
+      - ./dist:/app/static:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.pillars-api.rule=Host(`omarahmedayoub.xyz`)"
+      - "traefik.http.routers.pillars-api.entrypoints=websecure"
+      - "traefik.http.routers.pillars-api.tls.certresolver=mytlschallenge"
+      - "traefik.http.services.pillars-api.loadbalancer.server.port=8000"
+      - "traefik.docker.network=omar_web"
+    networks:
+      - backend-net
+      - traefik-web
+
+  db:
+    image: postgres:16-alpine
+    container_name: pillars-db
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - backend-net
+
+networks:
+  backend-net:
+    driver: bridge
+  traefik-web:
+    external: true
+    name: omar_web
+
+volumes:
+  pgdata:
+  uploads_data:

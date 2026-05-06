@@ -1,0 +1,94 @@
+services:
+
+  # ── Frontend (React PWA via nginx) ──────────────────────────────
+  fet-web:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    image: fet-web:latest
+    container_name: fet-web
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=omar_web
+      - traefik.http.routers.fet.rule=Host(`omarahmedayoub.xyz`)
+      - traefik.http.routers.fet.entrypoints=websecure
+      - traefik.http.routers.fet.tls.certresolver=mytlschallenge
+      - traefik.http.services.fet-svc.loadbalancer.server.port=80
+    depends_on:
+      fet-api:
+        condition: service_healthy
+    networks:
+      - web
+      - fet-internal
+
+  # ── Backend (FastAPI) ───────────────────────────────────────────
+  fet-api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: fet-api:latest
+    container_name: fet-api
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    env_file:
+      - .env
+    volumes:
+      - fet_uploads:/app/uploads
+    depends_on:
+      fet-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - fet-internal
+
+  # ── PostgreSQL ──────────────────────────────────────────────────
+  fet-db:
+    image: postgres:16-alpine
+    container_name: fet-db
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - fet_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - fet-internal
+
+networks:
+  web:
+    external: true
+    name: omar_web
+  fet-internal:
+    driver: bridge
+
+volumes:
+  fet_pgdata:
+  fet_uploads:
