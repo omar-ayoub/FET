@@ -15,6 +15,8 @@ from webauthn.helpers.structs import (
     UserVerificationRequirement,
     AttestationConveyancePreference,
     AuthenticatorAttachment,
+    ResidentKeyRequirement,
+    PublicKeyCredentialDescriptor,
 )
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -66,7 +68,7 @@ class WebAuthnService:
         """Generate WebAuthn registration options and store challenge."""
         existing = await self.webauthn_repo.find_credentials_by_employee(employee.id)
         exclude_credentials = [
-            {"id": cred.credential_id, "type": "public-key"}
+            PublicKeyCredentialDescriptor(id=cred.credential_id)
             for cred in existing
         ]
 
@@ -78,11 +80,11 @@ class WebAuthnService:
             user_display_name=employee.name,
             authenticator_selection=AuthenticatorSelectionCriteria(
                 authenticator_attachment=AuthenticatorAttachment.PLATFORM,
-                resident_key="preferred",
+                resident_key=ResidentKeyRequirement.PREFERRED,
                 user_verification=UserVerificationRequirement.PREFERRED,
             ),
             attestation=AttestationConveyancePreference.NONE,
-            exclude_credentials=exclude_credentials,
+            exclude_credentials=exclude_credentials or None,
         )
 
         # Store challenge keyed by its base64url representation
@@ -170,7 +172,7 @@ class WebAuthnService:
             raise ValueError("No credentials registered")
 
         allow_credentials = [
-            {"id": cred.credential_id, "type": "public-key", "transports": ["internal", "hybrid"]}
+            PublicKeyCredentialDescriptor(id=cred.credential_id)
             for cred in credentials
         ]
 

@@ -9,7 +9,7 @@ class AuthToken(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     employee_id: Mapped[int] = mapped_column(Integer, ForeignKey("employees.id", ondelete="CASCADE"), nullable=False)
-    token_hash: Mapped[str] = mapped_column(String(64), nullable=False, unique=True)
+    token_hash: Mapped[str] = mapped_column(String(128), nullable=False, unique=True)
     token_type: Mapped[str] = mapped_column(String(20), nullable=False)
     expires_at: Mapped[object] = mapped_column(TIMESTAMP(timezone=True), nullable=False)
     used_at: Mapped[object | None] = mapped_column(TIMESTAMP(timezone=True), nullable=True)
