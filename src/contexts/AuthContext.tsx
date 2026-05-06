@@ -75,6 +75,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     localStorage.removeItem(STORAGE_KEYS.EMPLOYEE);
     localStorage.removeItem(STORAGE_KEYS.EXPIRY);
     localStorage.removeItem('pillars-auth-return-path');
+    // Reset the enrollment prompt so it re-appears on next login
+    // if the user never actually completed biometric enrollment.
+    if (localStorage.getItem('pillars-webauthn-enrolled') !== 'true') {
+      localStorage.removeItem('pillars-webauthn-prompt-dismissed');
+    }
     setToken(null);
     setEmployee(null);
   }, []);
