@@ -2,7 +2,7 @@ from decimal import Decimal
 from enum import Enum as PyEnum
 import uuid
 
-from sqlalchemy import Enum, ForeignKey, Index, Integer, Numeric, String, Text, UniqueConstraint, text as sa_text
+from sqlalchemy import Enum, Float, ForeignKey, Index, Integer, Numeric, String, TIMESTAMP, Text, UniqueConstraint, text as sa_text
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -43,6 +43,12 @@ class Expense(Base, TimestampMixin):
     audio_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
     image_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
     raw_transcription: Mapped[str | None] = mapped_column(Text, nullable=True)
+    latitude: Mapped[float | None] = mapped_column(Float, nullable=True)
+    longitude: Mapped[float | None] = mapped_column(Float, nullable=True)
+    location_accuracy: Mapped[float | None] = mapped_column(Float, nullable=True)
+    location_captured_at: Mapped[object | None] = mapped_column(
+        TIMESTAMP(timezone=True), nullable=True
+    )
     status: Mapped[ExpenseStatus] = mapped_column(
         Enum(ExpenseStatus, name="expense_status_enum", create_constraint=True),
         nullable=False,

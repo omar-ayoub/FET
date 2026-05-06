@@ -45,6 +45,10 @@ export interface LocalExpense {
   backoff_until: Date | null;
   last_failed_at: Date | null;
   failure_reason: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  location_accuracy: number | null;
+  location_captured_at: Date | null;
 }
 
 export interface LocalCorrection {

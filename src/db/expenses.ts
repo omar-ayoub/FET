@@ -42,6 +42,10 @@ export async function createExpense(
     backoff_until: null,
     last_failed_at: null,
     failure_reason: null,
+    latitude: null,
+    longitude: null,
+    location_accuracy: null,
+    location_captured_at: null,
   };
 
   try {

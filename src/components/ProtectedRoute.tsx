@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { Spinner } from './Spinner';
 import { OnboardingOverlay } from './OnboardingOverlay';
 import { BiometricEnrollPrompt } from './BiometricEnrollPrompt';
+import { requestLocationPermission } from '../services/locationService';
 
 export function ProtectedRoute() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -25,6 +26,7 @@ export function ProtectedRoute() {
       if (!enrolled && !dismissed) {
         setShowBiometricPrompt(true);
       }
+      requestLocationPermission();
     }
   }, [isAuthenticated, isLoading]);
 

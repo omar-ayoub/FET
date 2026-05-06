@@ -81,6 +81,10 @@ class ExpenseIntegrationRecord(BaseModel):
     ai_usage: AiUsageRecord | None
     audio_url: str | None
     image_url: str | None
+    latitude: float | None = None
+    longitude: float | None = None
+    location_accuracy: float | None = None
+    location_captured_at: datetime | None = None
 
 
 class IntegrationExpenseList(BaseModel):

@@ -27,6 +27,10 @@ interface ExpenseDetail {
   raw_transcription: string | null;
   audio_path: string | null;
   image_path: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  location_accuracy: number | null;
+  location_captured_at: string | null;
   corrections: CorrectionDetail[];
   created_at: string;
   updated_at: string;
@@ -140,6 +144,43 @@ export function ExpenseDetailPage() {
           }
         </div>
       )}
+
+      {/* Location */}
+      <div className="rounded-xl bg-surface-elevated border border-border-default p-6 mb-6">
+        <h3 className="text-sm font-medium text-content-secondary mb-3">Location</h3>
+        {expense.latitude != null && expense.longitude != null ? (
+          <div>
+            <iframe
+              title="Expense location"
+              src={`https://www.google.com/maps?q=${expense.latitude},${expense.longitude}&z=16&output=embed`}
+              className="w-full h-72 rounded-lg border border-border-default"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+            <div className="flex flex-wrap items-center justify-between gap-2 mt-3 text-xs text-content-secondary">
+              <span>
+                {expense.latitude.toFixed(6)}, {expense.longitude.toFixed(6)}
+                {expense.location_accuracy != null && (
+                  <> &middot; ±{Math.round(expense.location_accuracy)} m</>
+                )}
+                {expense.location_captured_at && (
+                  <> &middot; {new Date(expense.location_captured_at).toLocaleString()}</>
+                )}
+              </span>
+              <a
+                href={`https://www.google.com/maps?q=${expense.latitude},${expense.longitude}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-primary-600 hover:underline"
+              >
+                Open in Google Maps
+              </a>
+            </div>
+          </div>
+        ) : (
+          <p className="text-sm text-content-secondary">Location not captured</p>
+        )}
+      </div>
 
       {/* Corrections */}
       {expense.corrections.length > 0 && (

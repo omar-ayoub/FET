@@ -7,6 +7,7 @@ import { AutocompleteSuggestions } from './AutocompleteSuggestions';
 import { Spinner } from './Spinner';
 import { extractFromImage, type ImageExtractionResult } from '../services/aiService';
 import { logger } from '../services/logger';
+import { captureLocation } from '../services/locationService';
 import { sanitizeReceiptHtml } from '../utils/sanitizeHtml';
 import { getSyncErrorMessage } from '../utils/syncErrors';
 import type { LocalExpense, LocalGlossaryEntry } from '../db/types';
@@ -263,6 +264,8 @@ export function ReviewForm({ expense, onConfirmed, onCancel }: ReviewFormProps) 
       }
     }
 
+    const location = await captureLocation();
+
     await db.expenses.update(expense.device_uuid, {
       amount: amount ? parseFloat(amount) : null,
       vendor: vendor.trim() || null,
@@ -275,6 +278,14 @@ export function ReviewForm({ expense, onConfirmed, onCancel }: ReviewFormProps) 
       failure_reason: null,
       retry_count: 0,
       backoff_until: null,
+      ...(location
+        ? {
+            latitude: location.latitude,
+            longitude: location.longitude,
+            location_accuracy: location.accuracy,
+            location_captured_at: location.captured_at,
+          }
+        : {}),
     });
 
     // Show success animation, then navigate

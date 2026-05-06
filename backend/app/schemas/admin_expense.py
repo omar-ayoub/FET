@@ -47,6 +47,10 @@ class AdminExpenseDetail(BaseModel):
     raw_transcription: str | None = None
     audio_path: str | None = None
     image_path: str | None = None
+    latitude: float | None = None
+    longitude: float | None = None
+    location_accuracy: float | None = None
+    location_captured_at: datetime | None = None
     corrections: list[CorrectionDetail] = []
     created_at: datetime
     updated_at: datetime

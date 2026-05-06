@@ -29,6 +29,18 @@ class PillarsVoiceOps extends Dexie {
         }
       });
     });
+    this.version(5).stores({
+      expenses: 'device_uuid, employee_id, status, synced_at, created_at, backoff_until',
+      corrections: '++id, expense_device_uuid, field_name, is_synced',
+      entityGlossary: '++id, field_name, canonical_value, usage_count',
+    }).upgrade(tx => {
+      return tx.table('expenses').toCollection().modify(expense => {
+        if (!('latitude' in expense)) expense.latitude = null;
+        if (!('longitude' in expense)) expense.longitude = null;
+        if (!('location_accuracy' in expense)) expense.location_accuracy = null;
+        if (!('location_captured_at' in expense)) expense.location_captured_at = null;
+      });
+    });
   }
 }
 

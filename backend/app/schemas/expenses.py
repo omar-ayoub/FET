@@ -14,6 +14,10 @@ class ExpenseUploadMetadata(BaseModel):
     project: str | None = None
     notes: str | None = None
     raw_transcription: str | None = None
+    latitude: float | None = None
+    longitude: float | None = None
+    location_accuracy: float | None = None
+    location_captured_at: datetime | None = None
     created_at: datetime
 
 

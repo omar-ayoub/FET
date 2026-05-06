@@ -120,7 +120,7 @@ Bilingual (Arabic/English) offline-first PWA for field expense capture via voice
 | Table | Migration | Purpose |
 |-------|-----------|---------|
 | `employees` | 001+006 | User accounts (email, password_hash, account_status, PIN hash legacy) |
-| `expenses` | 001 | Expense records (amount, vendor, category, audio/image paths — audio optional) |
+| `expenses` | 001+009 | Expense records (amount, vendor, category, audio/image paths — audio optional; geolocation lat/lng/accuracy/captured_at) |
 | `corrections` | 001 | AI→human correction log for prompt improvement |
 | `entity_glossary` | 001 | Canonical vendor/product names with aliases |
 | `rate_limit_attempts` | 001 | IP-based login rate limiting |

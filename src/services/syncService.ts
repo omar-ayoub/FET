@@ -57,6 +57,10 @@ export async function uploadExpense(expense: LocalExpense): Promise<ExpenseUploa
     project: expense.project,
     notes: expense.notes,
     raw_transcription: expense.raw_transcription,
+    latitude: expense.latitude,
+    longitude: expense.longitude,
+    location_accuracy: expense.location_accuracy,
+    location_captured_at: expense.location_captured_at ? expense.location_captured_at.toISOString() : null,
     created_at: expense.created_at.toISOString(),
   }));
 
@@ -90,6 +94,10 @@ export async function updateExpenseOnServer(expense: LocalExpense): Promise<Expe
     project: expense.project,
     notes: expense.notes,
     raw_transcription: expense.raw_transcription,
+    latitude: expense.latitude,
+    longitude: expense.longitude,
+    location_accuracy: expense.location_accuracy,
+    location_captured_at: expense.location_captured_at ? expense.location_captured_at.toISOString() : null,
     created_at: expense.created_at.toISOString(),
   }));
 

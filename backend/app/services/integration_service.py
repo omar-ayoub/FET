@@ -112,6 +112,10 @@ def build_expense_record(
         ai_usage=ai_usage_data,
         audio_url=audio_url,
         image_url=image_url,
+        latitude=expense.latitude,
+        longitude=expense.longitude,
+        location_accuracy=expense.location_accuracy,
+        location_captured_at=expense.location_captured_at,
     )
 
 

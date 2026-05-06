@@ -62,6 +62,10 @@ async def upload_expense(
             audio_path=audio_path,
             image_path=image_path,
             raw_transcription=metadata.raw_transcription,
+            latitude=metadata.latitude,
+            longitude=metadata.longitude,
+            location_accuracy=metadata.location_accuracy,
+            location_captured_at=metadata.location_captured_at,
             status=ExpenseStatus.pending,
         )
 
@@ -108,6 +112,11 @@ async def update_expense(
     existing.project = metadata.project
     existing.notes = metadata.notes
     existing.raw_transcription = metadata.raw_transcription
+    if metadata.latitude is not None and metadata.longitude is not None:
+        existing.latitude = metadata.latitude
+        existing.longitude = metadata.longitude
+        existing.location_accuracy = metadata.location_accuracy
+        existing.location_captured_at = metadata.location_captured_at
     existing.status = ExpenseStatus.pending
 
     # Replace audio file if provided
