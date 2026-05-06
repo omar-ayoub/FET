@@ -148,6 +148,10 @@ export function useVoiceRecorder({
       recordingStartTimeRef.current = Date.now();
       recorder.start();
 
+      if ('vibrate' in navigator && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        navigator.vibrate(25);
+      }
+
       // Set up Web Audio API AnalyserNode for real-time frequency visualization
       try {
         if (!audioContextRef.current) {
@@ -223,7 +227,7 @@ export function useVoiceRecorder({
       mediaRecorderRef.current.stop();
 
       if ('vibrate' in navigator && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        navigator.vibrate([50, 50, 50]);
+        navigator.vibrate(25);
       }
     }
 

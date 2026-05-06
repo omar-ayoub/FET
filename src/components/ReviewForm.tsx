@@ -290,6 +290,9 @@ export function ReviewForm({ expense, onConfirmed, onCancel }: ReviewFormProps) 
 
     // Show success animation, then navigate
     setShowSuccess(true);
+    if ('vibrate' in navigator && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      navigator.vibrate([30, 60, 30]);
+    }
     setTimeout(() => onConfirmed(expense.device_uuid), 850);
   };
 
