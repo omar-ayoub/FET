@@ -15,9 +15,15 @@ export function ProtectedRoute() {
 
   useEffect(() => {
     if (isAuthenticated && !isLoading) {
-      const isDone = localStorage.getItem('pillars-onboarding-done');
-      if (!isDone) {
+      const onboardingDone = localStorage.getItem('pillars-onboarding-done');
+      if (!onboardingDone) {
         setShowOnboarding(true);
+        return;
+      }
+      const enrolled = localStorage.getItem('pillars-webauthn-enrolled') === 'true';
+      const dismissed = localStorage.getItem('pillars-webauthn-prompt-dismissed') === 'true';
+      if (!enrolled && !dismissed) {
+        setShowBiometricPrompt(true);
       }
     }
   }, [isAuthenticated, isLoading]);
