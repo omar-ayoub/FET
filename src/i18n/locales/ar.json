@@ -238,7 +238,13 @@
     "error_rate_limited": "محاولات كثيرة. حاول مرة أخرى بعد {{minutes}} دقائق",
     "error_network": "لا يوجد اتصال بالإنترنت. تحقق من الإشارة",
     "error_offline": "لا يمكن تسجيل الدخول بدون اتصال بالإنترنت",
-    "error_empty_fields": "يرجى ملء جميع الحقول"
+    "error_empty_fields": "يرجى ملء جميع الحقول",
+    "or": "أو",
+    "biometric_login": "الدخول ببصمة الوجه أو الإصبع",
+    "biometric_verifying": "جاري التحقق...",
+    "biometric_failed": "فشل التحقق البيومتري. يرجى استخدام كلمة المرور",
+    "biometric_not_enrolled": "لا توجد بيانات بيومترية مسجلة. يرجى الدخول بكلمة المرور",
+    "biometric_email_required": "أدخل بريدك الإلكتروني أولاً ثم اضغط تسجيل الدخول البيومتري"
   },
   "onboarding": {
     "slide1": {

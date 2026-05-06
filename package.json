@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@simplewebauthn/browser": "^13.3.0",
     "browser-image-compression": "^2.0.2",
     "dexie": "^4.3.0",
     "dexie-react-hooks": "^4.2.0",

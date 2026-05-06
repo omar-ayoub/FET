@@ -25,32 +25,6 @@ class AuthService:
         self.repo = AuthRepository(session)
         self.token_repo = AuthTokenRepository(session)
 
-    async def authenticate_by_pin(
-        self, pin: str, ip_address: str
-    ) -> Optional[Employee]:
-        """Authenticate employee by PIN with timing-safe comparison."""
-        active_employees = await self.repo.find_active_employees()
-
-        for employee in active_employees:
-            if bcrypt.checkpw(pin.encode(), employee.pin_hash.encode()):
-                logger.info(
-                    "auth_login_success",
-                    employee_id=employee.id,
-                    employee_name=employee.name,
-                    ip_address=ip_address,
-                )
-                await self.repo.clear_attempts(ip_address)
-                return employee
-
-        logger.warning(
-            "auth_login_failed",
-            ip_address=ip_address,
-            attempt_count=await self.repo.count_recent_attempts(
-                ip_address, self.RATE_LIMIT_WINDOW_MINUTES
-            ),
-        )
-        return None
-
     def create_token(self, employee: Employee, *, admin: bool = False) -> str:
         """Create JWT token for authenticated employee.
 

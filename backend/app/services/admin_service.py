@@ -51,23 +51,18 @@ async def create_employee(
     name: str,
     email: str,
     password: str,
-    pin: str | None = None,
     is_admin: bool = False,
     admin_password: str | None = None,
     created_by_admin_id: int | None = None,
     ip_address: str | None = None,
 ) -> Employee:
-    """Create a new employee. Raises ValueError if email or PIN is already taken."""
+    """Create a new employee. Raises ValueError if email is already taken."""
     from app.repositories.auth import AuthRepository
     auth_repo = AuthRepository(session)
-
-    if pin is not None and await auth_repo.pin_is_taken(pin):
-        raise ValueError("PIN is already in use by another employee")
 
     if await auth_repo.email_is_taken(email.lower().strip()):
         raise ValueError("Email is already in use by another employee")
 
-    pin_hash = bcrypt.hashpw(pin.encode(), bcrypt.gensalt()).decode() if pin else None
     password_hash = bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
 
     admin_password_hash = None
@@ -78,7 +73,6 @@ async def create_employee(
 
     employee = Employee(
         name=name,
-        pin_hash=pin_hash,
         is_active=True,
         is_admin=is_admin,
         admin_password_hash=admin_password_hash,
@@ -110,7 +104,6 @@ async def update_employee(
     name: str | None = None,
     is_active: bool | None = None,
     is_admin: bool | None = None,
-    new_pin: str | None = None,
     new_password: str | None = None,
     admin_password: str | None = None,
     updated_by_admin_id: int | None = None,
@@ -134,14 +127,6 @@ async def update_employee(
         old_value["is_admin"] = employee.is_admin
         new_value["is_admin"] = is_admin
         employee.is_admin = is_admin
-
-    if new_pin is not None:
-        from app.repositories.auth import AuthRepository
-        auth_repo = AuthRepository(session)
-        if await auth_repo.pin_is_taken(new_pin, exclude_employee_id=employee.id):
-            raise ValueError("PIN is already in use by another employee")
-        employee.pin_hash = bcrypt.hashpw(new_pin.encode(), bcrypt.gensalt()).decode()
-        new_value["pin_changed"] = True
 
     if new_password is not None:
         employee.password_hash = bcrypt.hashpw(new_password.encode(), bcrypt.gensalt()).decode()

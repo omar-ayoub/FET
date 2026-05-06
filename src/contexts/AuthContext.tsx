@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { loginWithEmail, verifyToken, type LoginResponse } from '../services/authService';
+import { setLastBiometricEmail } from '../services/webauthnService';
 
 export interface Employee {
   id: number;
@@ -22,6 +23,7 @@ export interface AuthContextValue {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<LoginResult>;
+  loginWithToken: (response: LoginResponse) => void;
   logout: () => void;
 }
 
@@ -91,6 +93,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       localStorage.setItem(STORAGE_KEYS.TOKEN, response.access_token);
       localStorage.setItem(STORAGE_KEYS.EMPLOYEE, JSON.stringify(employeeData));
       localStorage.setItem(STORAGE_KEYS.EXPIRY, expiryDate.toISOString());
+      setLastBiometricEmail(email);
 
       setToken(response.access_token);
       setEmployee(employeeData);
@@ -115,6 +118,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     }
   }, [navigate, location.state]);
+
+  const loginWithToken = useCallback((response: LoginResponse) => {
+    const employeeData = { id: response.employee_id, name: response.employee_name };
+    const expiryDate = new Date(Date.now() + response.expires_in * 1000);
+    localStorage.setItem(STORAGE_KEYS.TOKEN, response.access_token);
+    localStorage.setItem(STORAGE_KEYS.EMPLOYEE, JSON.stringify(employeeData));
+    localStorage.setItem(STORAGE_KEYS.EXPIRY, expiryDate.toISOString());
+    setToken(response.access_token);
+    setEmployee(employeeData);
+    const from = localStorage.getItem('pillars-auth-return-path') || '/';
+    navigate(from, { replace: true });
+  }, [navigate]);
 
   const logout = useCallback(() => {
     clearStorage();
@@ -151,6 +166,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     isAuthenticated,
     isLoading,
     login,
+    loginWithToken,
     logout,
   };
 

@@ -1,6 +1,5 @@
 from datetime import datetime, timedelta, timezone
 
-import bcrypt
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -12,12 +11,6 @@ class AuthRepository:
     def __init__(self, session: AsyncSession):
         self.session = session
 
-    async def find_active_employees(self) -> list[Employee]:
-        """Find all active employees for PIN verification."""
-        stmt = select(Employee).where(Employee.is_active == True)
-        result = await self.session.execute(stmt)
-        return list(result.scalars().all())
-
     async def email_is_taken(self, email: str, exclude_employee_id: int | None = None) -> bool:
         """Check if any employee already uses this email."""
         stmt = select(Employee).where(Employee.email == email.lower())
@@ -25,17 +18,6 @@ class AuthRepository:
             stmt = stmt.where(Employee.id != exclude_employee_id)
         result = await self.session.execute(stmt)
         return result.scalar_one_or_none() is not None
-
-    async def pin_is_taken(self, pin: str, exclude_employee_id: int | None = None) -> bool:
-        """Check if any active employee already uses this PIN."""
-        stmt = select(Employee).where(Employee.is_active == True)
-        if exclude_employee_id is not None:
-            stmt = stmt.where(Employee.id != exclude_employee_id)
-        result = await self.session.execute(stmt)
-        for employee in result.scalars().all():
-            if bcrypt.checkpw(pin.encode(), employee.pin_hash.encode()):
-                return True
-        return False
 
     async def count_recent_attempts(self, ip_address: str, window_minutes: int) -> int:
         """Count failed login attempts from IP within time window."""

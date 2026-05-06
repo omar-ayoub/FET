@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
-import { beginRegistration, isBiometricAvailable } from '../services/webauthnService';
+import { beginRegistration, isBiometricAvailable, isBiometricEnrolled } from '../services/webauthnService';
 
 interface BiometricEnrollPromptProps {
   onDismiss: () => void;
@@ -44,7 +44,7 @@ export function BiometricEnrollPrompt({ onDismiss }: BiometricEnrollPromptProps)
   // Check if biometric is available and not already enrolled
   const isAvailable = typeof window !== 'undefined' &&
     'PublicKeyCredential' in window &&
-    !localStorage.getItem('pillars-webauthn-credential-id') &&
+    !isBiometricEnrolled() &&
     !localStorage.getItem('pillars-webauthn-prompt-dismissed');
 
   if (!isAvailable) {

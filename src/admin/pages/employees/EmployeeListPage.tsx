@@ -22,7 +22,6 @@ const emptyForm = {
   name: '',
   email: '',
   password: '',
-  pin: '',
   notify_email: '',
   is_admin: false,
   admin_password: '',
@@ -60,7 +59,6 @@ export function EmployeeListPage() {
           name: form.name,
           email: form.email,
           password: form.password,
-          pin: form.pin || undefined,
           notify_email: form.notify_email || undefined,
           is_admin: form.is_admin,
           admin_password: form.is_admin ? form.admin_password : undefined,
@@ -169,18 +167,6 @@ export function EmployeeListPage() {
               onChange={(e) => setForm({ ...form, notify_email: e.target.value })}
               placeholder={t('admin.employees.notify_email_placeholder')}
               className="w-full px-3 py-2 rounded-lg border border-border-default bg-surface-primary text-content-primary focus-ring-input"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-content-secondary mb-1">{t('admin.employees.pin_label')}</label>
-            <input
-              type="text"
-              inputMode="numeric"
-              maxLength={4}
-              value={form.pin}
-              onChange={(e) => setForm({ ...form, pin: e.target.value.replace(/\D/g, '').slice(0, 4) })}
-              placeholder="Optional"
-              className="w-full px-3 py-2 rounded-lg border border-border-default bg-surface-primary text-content-primary focus-ring-input text-center tracking-[0.5em] font-mono"
             />
           </div>
           <div className="flex items-center gap-2">

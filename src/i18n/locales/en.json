@@ -238,7 +238,13 @@
     "error_rate_limited": "Too many login attempts. Try again in {{minutes}} minutes",
     "error_network": "No internet connection. Check your signal.",
     "error_offline": "Cannot sign in without internet connection",
-    "error_empty_fields": "Please fill in all fields"
+    "error_empty_fields": "Please fill in all fields",
+    "or": "or",
+    "biometric_login": "Sign in with Biometrics",
+    "biometric_verifying": "Verifying...",
+    "biometric_failed": "Biometric authentication failed. Please use your password.",
+    "biometric_not_enrolled": "No biometric credential found. Please sign in with your password.",
+    "biometric_email_required": "Enter your email first, then tap biometric sign-in."
   },
   "onboarding": {
     "slide1": {

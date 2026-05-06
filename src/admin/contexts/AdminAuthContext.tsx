@@ -11,6 +11,7 @@ interface AdminAuthState {
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
+  loginWithToken: (data: { access_token: string; employee_id: number; employee_name: string; expires_in: number }) => void;
   logout: () => void;
 }
 
@@ -74,6 +75,13 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const loginWithToken = useCallback((data: { access_token: string; employee_id: number; employee_name: string; expires_in: number }) => {
+    setAdminToken(data.access_token);
+    localStorage.setItem('pillars-admin-employee', JSON.stringify({ id: data.employee_id, name: data.employee_name }));
+    localStorage.setItem('pillars-admin-expiry', String(Date.now() + data.expires_in * 1000));
+    setEmployee({ id: data.employee_id, name: data.employee_name });
+  }, []);
+
   const logout = useCallback(() => {
     clearAdminToken();
     setEmployee(null);
@@ -86,6 +94,7 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
         isAuthenticated: !!employee,
         isLoading,
         login,
+        loginWithToken,
         logout,
       }}
     >

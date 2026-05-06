@@ -39,7 +39,7 @@ export function EmployeeDetailPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saveMsg, setSaveMsg] = useState('');
-  const [editForm, setEditForm] = useState({ name: '', is_active: true, new_pin: '', new_password: '', notify_email: '' });
+  const [editForm, setEditForm] = useState({ name: '', is_active: true, new_password: '', notify_email: '' });
 
   useEffect(() => {
     if (!id) return;
@@ -50,7 +50,7 @@ export function EmployeeDetailPage() {
       .then(([emp, exps]) => {
         setEmployee(emp);
         setExpenses(exps.expenses);
-        setEditForm({ name: emp.name, is_active: emp.is_active, new_pin: '', new_password: '', notify_email: '' });
+        setEditForm({ name: emp.name, is_active: emp.is_active, new_password: '', notify_email: '' });
       })
       .catch(() => {})
       .finally(() => setLoading(false));
@@ -64,7 +64,6 @@ export function EmployeeDetailPage() {
       const body: Record<string, unknown> = {};
       if (editForm.name !== employee?.name) body.name = editForm.name;
       if (editForm.is_active !== employee?.is_active) body.is_active = editForm.is_active;
-      if (editForm.new_pin && editForm.new_pin.length === 4) body.new_pin = editForm.new_pin;
       if (editForm.new_password && editForm.new_password.length >= 6) {
         body.new_password = editForm.new_password;
         if (editForm.notify_email) body.notify_email = editForm.notify_email;
@@ -75,7 +74,7 @@ export function EmployeeDetailPage() {
         body: JSON.stringify(body),
       });
       setEmployee(updated);
-      setEditForm({ name: updated.name, is_active: updated.is_active, new_pin: '', new_password: '', notify_email: '' });
+      setEditForm({ name: updated.name, is_active: updated.is_active, new_password: '', notify_email: '' });
       setSaveMsg(t('admin.employees.save') + ' ✓');
       setTimeout(() => setSaveMsg(''), 3000);
     } catch {
@@ -141,18 +140,6 @@ export function EmployeeDetailPage() {
               value={editForm.name}
               onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
               className="w-full px-3 py-2 text-sm rounded-lg border border-border-default bg-surface-primary text-content-primary focus-ring-input"
-            />
-          </div>
-          <div>
-            <label className="block text-xs text-content-secondary mb-1">{t('admin.employees.reset_pin')}</label>
-            <input
-              type="text"
-              inputMode="numeric"
-              maxLength={4}
-              value={editForm.new_pin}
-              onChange={(e) => setEditForm({ ...editForm, new_pin: e.target.value.replace(/\D/g, '').slice(0, 4) })}
-              placeholder="****"
-              className="w-full px-3 py-2 text-sm rounded-lg border border-border-default bg-surface-primary text-content-primary focus-ring-input text-center tracking-[0.5em] font-mono"
             />
           </div>
         </div>
