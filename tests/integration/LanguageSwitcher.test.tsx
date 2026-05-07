@@ -75,6 +75,6 @@ describe('LanguageSwitcher Component', () => {
     await renderWithProviders(<LanguageSwitcher />)
     const button = screen.getByRole('button')
 
-    expect(button).toHaveClass('min-w-[44px]', 'min-h-[44px]')
+    expect(button).toHaveClass('min-w-11', 'min-h-11')
   })
 })

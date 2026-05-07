@@ -11,6 +11,10 @@ vi.mock('../../services/syncService', () => ({
   syncGlossary: vi.fn(),
 }));
 
+vi.mock('../../contexts/AuthContext', () => ({
+  useAuth: () => ({ employee: { id: 42, name: 'Test', is_admin: false }, token: 'tok', isAuthenticated: true }),
+}));
+
 import { uploadExpense } from '../../services/syncService';
 
 function makeExpense(overrides: Partial<LocalExpense> = {}): LocalExpense {

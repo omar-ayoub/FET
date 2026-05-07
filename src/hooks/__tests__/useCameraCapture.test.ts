@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { renderHook, act, waitFor } from '@testing-library/react';
+import { renderHook, act, waitFor, render } from '@testing-library/react';
+import React, { useImperativeHandle, forwardRef } from 'react';
 import { useCameraCapture } from '../useCameraCapture';
 
 vi.mock('../../db/expenses', () => ({
@@ -26,6 +27,37 @@ const mockedGetExpense = vi.mocked(getExpense);
 const mockedUpdateExpense = vi.mocked(updateExpense);
 const mockedCompressImage = vi.mocked(compressImage);
 const mockedConvertHeicToJpeg = vi.mocked(convertHeicToJpeg);
+
+type HookResult = ReturnType<typeof useCameraCapture>;
+
+const Harness = forwardRef<{ current: HookResult }, { uuid: string }>(({ uuid }, ref) => {
+  const cap = useCameraCapture({ expenseDeviceUuid: uuid });
+  useImperativeHandle(ref, () => ({ current: cap }), [cap]);
+  return React.createElement(
+    'div',
+    null,
+    React.createElement('input', { ref: cap.cameraInputRef, type: 'file', 'data-testid': 'cam' }),
+    React.createElement('input', { ref: cap.galleryInputRef, type: 'file', 'data-testid': 'gal' }),
+  );
+});
+
+function renderCamera(uuid: string) {
+  const ref = React.createRef<{ current: HookResult }>();
+  const utils = render(React.createElement(Harness, { uuid, ref }));
+  return {
+    get current() { return ref.current!.current; },
+    ...utils,
+  };
+}
+
+async function selectFile(container: HTMLElement, testid: 'cam' | 'gal', file: File) {
+  const input = container.querySelector(`[data-testid="${testid}"]`) as HTMLInputElement;
+  Object.defineProperty(input, 'files', { value: [file], configurable: true });
+  await act(async () => {
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 0));
+  });
+}
 
 describe('useCameraCapture', () => {
   const mockExpenseUuid = 'test-expense-uuid';
@@ -84,39 +116,24 @@ describe('useCameraCapture', () => {
       mockedGetExpense.mockResolvedValue(undefined);
       const mockCompressedBlob = new Blob(['compressed'], { type: 'image/jpeg' });
       mockedCompressImage.mockResolvedValue(mockCompressedBlob);
+      const mockCaptureUrl = 'blob-url:https://example.com/compressed.jpg';
+      (global.URL.createObjectURL as any).mockReturnValue(mockCaptureUrl);
 
-      const { result, unmount } = renderHook(() =>
-        useCameraCapture({ expenseDeviceUuid: mockExpenseUuid })
-      );
+      const cap = renderCamera(mockExpenseUuid);
+      await waitFor(() => expect(cap.current.state).toBe('empty'));
 
+      await selectFile(cap.container, 'cam', new File(['x'], 'p.jpg', { type: 'image/jpeg' }));
       await waitFor(() => {
-        expect(result.current.state).toBe('empty');
+        expect(cap.current.state).toBe('previewing');
+        expect(cap.current.previewUrl).toBe(mockCaptureUrl);
       });
 
-      await act(async () => {
-        const mockCaptureUrl = 'blob-url:https://example.com/compressed.jpg';
-        mockedCompressImage.mockResolvedValue(mockCompressedBlob);
-        (global.URL.createObjectURL as any).mockReturnValue(mockCaptureUrl);
-        
-        await new Promise<void>((resolve) => {
-          setTimeout(() => resolve(), 10);
-        });
-      });
+      act(() => { cap.current.retakePhoto(); });
 
-      await waitFor(() => {
-        expect(result.current.state).toBe('previewing');
-        expect(result.current.previewUrl).toBe(mockCaptureUrl);
-      });
-
-      act(() => {
-        result.current.retakePhoto();
-      });
-
-      expect(result.current.state).toBe('empty');
-      expect(result.current.previewUrl).toBe(null);
+      expect(cap.current.state).toBe('empty');
+      expect(cap.current.previewUrl).toBe(null);
       expect(global.URL.revokeObjectURL).toHaveBeenCalledWith(mockCaptureUrl);
-
-      unmount();
+      cap.unmount();
     });
 
     it('transitions from has-image to empty on remove', async () => {
@@ -150,40 +167,21 @@ describe('useCameraCapture', () => {
       const mockCompressedBlob = new Blob(['compressed'], { type: 'image/jpeg' });
       mockedCompressImage.mockResolvedValue(mockCompressedBlob);
       mockedUpdateExpense.mockResolvedValue(undefined);
+      (global.URL.createObjectURL as any).mockReturnValue('blob-url:cap.jpg');
 
-      const { result, unmount } = renderHook(() =>
-        useCameraCapture({ expenseDeviceUuid: mockExpenseUuid })
-      );
+      const cap = renderCamera(mockExpenseUuid);
+      await waitFor(() => expect(cap.current.state).toBe('empty'));
 
-      await waitFor(() => {
-        expect(result.current.state).toBe('empty');
-      });
+      await selectFile(cap.container, 'cam', new File(['x'], 'p.jpg', { type: 'image/jpeg' }));
+      await waitFor(() => expect(cap.current.state).toBe('previewing'));
 
-      await act(async () => {
-        const mockCaptureUrl = 'blob-url:https://example.com/compressed.jpg';
-        mockedCompressImage.mockResolvedValue(mockCompressedBlob);
-        (global.URL.createObjectURL as any).mockReturnValue(mockCaptureUrl);
-        
-        await new Promise<void>((resolve) => {
-          setTimeout(() => resolve(), 10);
-        });
-      });
-
-      await waitFor(() => {
-        expect(result.current.state).toBe('previewing');
-        expect(result.current.previewUrl).toBe(mockCaptureUrl);
-      });
-
-      await act(async () => {
-        await result.current.confirmPhoto();
-      });
+      await act(async () => { await cap.current.confirmPhoto(); });
 
       expect(mockedUpdateExpense).toHaveBeenCalledWith(mockExpenseUuid, {
         image_blob: mockCompressedBlob,
       });
-      expect(result.current.state).toBe('has-image');
-
-      unmount();
+      expect(cap.current.state).toBe('has-image');
+      cap.unmount();
     });
   });
 
@@ -195,39 +193,21 @@ describe('useCameraCapture', () => {
       const quotaError = new Error('QuotaExceeded');
       quotaError.name = 'QuotaExceededError';
       mockedUpdateExpense.mockRejectedValue(quotaError);
+      (global.URL.createObjectURL as any).mockReturnValue('blob-url:cap.jpg');
 
-      const { result, unmount } = renderHook(() =>
-        useCameraCapture({ expenseDeviceUuid: mockExpenseUuid })
-      );
+      const cap = renderCamera(mockExpenseUuid);
+      await waitFor(() => expect(cap.current.state).toBe('empty'));
 
-      await waitFor(() => {
-        expect(result.current.state).toBe('empty');
-      });
+      await selectFile(cap.container, 'cam', new File(['x'], 'p.jpg', { type: 'image/jpeg' }));
+      await waitFor(() => expect(cap.current.state).toBe('previewing'));
 
-      await act(async () => {
-        const mockCaptureUrl = 'blob-url:https://example.com/compressed.jpg';
-        mockedCompressImage.mockResolvedValue(mockCompressedBlob);
-        (global.URL.createObjectURL as any).mockReturnValue(mockCaptureUrl);
-        
-        await new Promise<void>((resolve) => {
-          setTimeout(() => resolve(), 10);
-        });
-      });
+      await act(async () => { await cap.current.confirmPhoto(); });
 
       await waitFor(() => {
-        expect(result.current.state).toBe('previewing');
+        expect(cap.current.state).toBe('error');
+        expect(cap.current.error).toBe('camera.error.storage_full');
       });
-
-      await act(async () => {
-        await result.current.confirmPhoto();
-      });
-
-      await waitFor(() => {
-        expect(result.current.state).toBe('error');
-        expect(result.current.error).toBe('camera.error.storage_full');
-      });
-
-      unmount();
+      cap.unmount();
     });
   });
 
@@ -238,33 +218,17 @@ describe('useCameraCapture', () => {
       const mockCompressedBlob = new Blob(['compressed'], { type: 'image/jpeg' });
       mockedConvertHeicToJpeg.mockResolvedValue(mockJpegFile);
       mockedCompressImage.mockResolvedValue(mockCompressedBlob);
+      (global.URL.createObjectURL as any).mockReturnValue('blob-url:cap.jpg');
 
-      const { result, unmount } = renderHook(() =>
-        useCameraCapture({ expenseDeviceUuid: mockExpenseUuid })
-      );
+      const cap = renderCamera(mockExpenseUuid);
+      await waitFor(() => expect(cap.current.state).toBe('empty'));
 
-      await waitFor(() => {
-        expect(result.current.state).toBe('empty');
-      });
-
-      await act(async () => {
-        const mockCaptureUrl = 'blob-url:https://example.com/compressed.jpg';
-        mockedCompressImage.mockResolvedValue(mockCompressedBlob);
-        (global.URL.createObjectURL as any).mockReturnValue(mockCaptureUrl);
-        
-        await new Promise<void>((resolve) => {
-          setTimeout(() => resolve(), 10);
-        });
-      });
-
-      await waitFor(() => {
-        expect(result.current.state).toBe('previewing');
-      });
+      await selectFile(cap.container, 'cam', new File(['x'], 'p.heic', { type: 'image/heic' }));
+      await waitFor(() => expect(cap.current.state).toBe('previewing'));
 
       expect(mockedConvertHeicToJpeg).toHaveBeenCalled();
       expect(mockedCompressImage).toHaveBeenCalledWith(mockJpegFile);
-
-      unmount();
+      cap.unmount();
     });
   });
 

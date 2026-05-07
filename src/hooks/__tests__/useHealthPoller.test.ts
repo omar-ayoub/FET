@@ -6,11 +6,13 @@ describe('useHealthPoller', () => {
   let mockFetch: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
+    vi.useFakeTimers();
     mockFetch = vi.fn();
     global.fetch = mockFetch;
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
     vi.clearAllTimers();
   });
@@ -22,6 +24,10 @@ describe('useHealthPoller', () => {
     });
 
     const { result } = renderHook(() => useHealthPoller());
+
+    // Drain the immediate mount fetch
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    mockFetch.mockClear();
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(30000);
@@ -96,10 +102,8 @@ describe('useHealthPoller', () => {
 
     const { result } = renderHook(() => useHealthPoller(mockOnReconnect));
 
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(30000);
-    });
-
+    // Initial mount fetch resolves with unhealthy
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
     expect(result.current.isOnline).toBe(false);
 
     await act(async () => {

@@ -484,7 +484,7 @@ describe('useVoiceRecorder', () => {
   // ── FR-010: Auto-stop at 5 minutes ──
 
   describe('max duration auto-stop (FR-010)', () => {
-    it('auto-stops recording at 300 seconds', async () => {
+    it('auto-stops recording at the configured max duration', async () => {
       setupGrantedStream();
 
       let capturedOnStop: (() => void) | null = null;
@@ -515,7 +515,7 @@ describe('useVoiceRecorder', () => {
         });
       }
 
-      expect(result.current.error).toBe('recorder.max_duration_reached');
+      expect(result.current.maxDurationReached).toBe(true);
     });
   });
 
