@@ -33,6 +33,8 @@ class Settings(BaseSettings):
     webauthn_rp_id: str = ""
     webauthn_rp_name: str = "Pillars Voice Ops"
     webauthn_origin: str = ""
+    allowed_origins: str = ""  # comma-separated list of allowed CORS origins (empty = same-origin only)
+    trusted_proxy_ips: str = ""  # comma-separated list of trusted proxy IPs for X-Forwarded-For
     auth_setup_token_expiry_hours: int = 72
     auth_reset_token_expiry_hours: int = 1
     auth_lockout_threshold: int = 10

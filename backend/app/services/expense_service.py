@@ -7,6 +7,14 @@ from app.models.expense import Expense, ExpenseStatus
 from app.schemas.expenses import ExpenseUploadMetadata
 
 
+_ALLOWED_AUDIO_EXTS = {".webm", ".mp4", ".m4a", ".ogg", ".wav", ".mp3"}
+
+
+def _safe_audio_ext(filename: str | None) -> str:
+    ext = Path(filename or "").suffix.lower()
+    return ext if ext in _ALLOWED_AUDIO_EXTS else ".webm"
+
+
 async def upload_expense(
     db: AsyncSession,
     employee_id: int,
@@ -36,7 +44,7 @@ async def upload_expense(
 
     try:
         if audio_file:
-            audio_ext = Path(audio_file.filename).suffix
+            audio_ext = _safe_audio_ext(audio_file.filename)
             audio_path = f"/app/uploads/audio/{metadata.device_uuid}{audio_ext}"
             audio_content = await audio_file.read()
             with open(audio_path, "wb") as f:
@@ -104,6 +112,12 @@ async def update_expense(
             detail=f"Expense with device_uuid {device_uuid} not found",
         )
 
+    if existing.employee_id != employee_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not have permission to modify this expense",
+        )
+
     # Update metadata fields
     existing.amount = metadata.amount or 0
     existing.currency = metadata.currency or existing.currency or 'EGP'
@@ -124,7 +138,7 @@ async def update_expense(
     try:
         if audio_file:
             Path("/app/uploads/audio").mkdir(parents=True, exist_ok=True)
-            audio_ext = Path(audio_file.filename).suffix
+            audio_ext = _safe_audio_ext(audio_file.filename)
             audio_path = f"/app/uploads/audio/{device_uuid}{audio_ext}"
             if existing.audio_path and existing.audio_path != audio_path:
                 try:
