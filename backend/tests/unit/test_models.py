@@ -96,8 +96,8 @@ class TestExpenseModel:
         """Verify the table name is 'expenses'."""
         assert Expense.__tablename__ == "expenses"
 
-    async def test_expenses_table_has_15_columns(self, test_engine):
-        """Verify expenses table has exactly 15 columns."""
+    async def test_expenses_table_has_19_columns(self, test_engine):
+        """Verify expenses table has exactly 19 columns."""
         async with test_engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
 
@@ -108,7 +108,7 @@ class TestExpenseModel:
             columns = await conn.run_sync(get_cols)
 
         col_names = [c["name"] for c in columns]
-        assert len(col_names) == 15
+        assert len(col_names) == 19
         expected_columns = [
             "id",
             "device_uuid",
@@ -122,6 +122,10 @@ class TestExpenseModel:
             "audio_path",
             "image_path",
             "raw_transcription",
+            "latitude",
+            "longitude",
+            "location_accuracy",
+            "location_captured_at",
             "status",
             "created_at",
             "updated_at",

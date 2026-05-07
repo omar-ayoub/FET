@@ -382,7 +382,7 @@ describe('useVoiceRecorder', () => {
       await act(async () => { await result.current.startRecording(); });
       await act(async () => { result.current.stopRecording(); });
 
-      expect(navigator.vibrate).toHaveBeenCalledWith([50, 50, 50]);
+      expect(navigator.vibrate).toHaveBeenCalledWith(25);
     });
   });
 
