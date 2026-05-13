@@ -11,7 +11,8 @@ export default mergeConfig(viteConfig, defineConfig({
       'tests/unit/**/*.test.tsx',
       'tests/integration/**/*.test.ts',
       'tests/integration/**/*.test.tsx',
-      'src/**/__tests__/**/*.test.ts'
+      'src/**/__tests__/**/*.test.ts',
+      'src/components/ui/__tests__/**/*.test.tsx'
     ]
   }
 }))

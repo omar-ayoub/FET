@@ -5,11 +5,14 @@ import { useTheme } from '../contexts/ThemeContext';
 import { useLogger } from '../hooks/useLogger';
 import { clearLogs, type LogEntry } from '../services/logger';
 
-function getLogColor(level: LogEntry['level']): string {
+function getLogClass(level: LogEntry['level']): string {
   switch (level) {
-    case 'error': return 'text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-900/20';
-    case 'warn': return 'text-yellow-700 dark:text-yellow-400 bg-yellow-50 dark:bg-yellow-900/20';
-    default: return 'text-content-primary bg-surface-secondary';
+    case 'error':
+      return 'text-error bg-error/10 border border-error/30';
+    case 'warn':
+      return 'text-secondary bg-secondary/10 border border-secondary/30';
+    default:
+      return 'text-on-surface bg-surface-container-low border border-outline-variant';
   }
 }
 
@@ -48,11 +51,19 @@ function SystemIcon() {
 
 const THEME_OPTIONS = [
   { value: 'light' as const, labelKey: 'settings.theme_light', Icon: SunIcon },
-  { value: 'dark'  as const, labelKey: 'settings.theme_dark',  Icon: MoonIcon },
+  { value: 'dark' as const, labelKey: 'settings.theme_dark', Icon: MoonIcon },
   { value: 'system' as const, labelKey: 'settings.theme_system', Icon: SystemIcon },
 ];
 
 const SHOW_LABELS_KEY = 'pillars-show-status-labels';
+
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="text-label-md uppercase tracking-wider text-on-surface-variant mb-sm ps-1">
+      {children}
+    </p>
+  );
+}
 
 export function SettingsPage() {
   const { t } = useTranslation();
@@ -62,7 +73,7 @@ export function SettingsPage() {
   const [showLogs, setShowLogs] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [showStatusLabels, setShowStatusLabels] = useState(
-    () => localStorage.getItem(SHOW_LABELS_KEY) !== 'false'
+    () => localStorage.getItem(SHOW_LABELS_KEY) !== 'false',
   );
 
   const toggleStatusLabels = () => {
@@ -77,14 +88,11 @@ export function SettingsPage() {
   };
 
   return (
-    <div className="max-w-lg mx-auto ps-4 pe-4 py-6 space-y-6">
-
+    <div className="max-w-lg mx-auto px-md py-lg space-y-xl">
       {/* Appearance */}
       <section>
-        <p className="text-xs font-semibold uppercase tracking-wider text-content-secondary mb-2 ps-1">
-          {t('settings.appearance')}
-        </p>
-        <div className="flex bg-surface-secondary rounded-xl p-1 gap-1">
+        <SectionLabel>{t('settings.appearance')}</SectionLabel>
+        <div className="flex bg-surface-container-low border border-outline-variant rounded p-1.5 gap-1.5">
           {THEME_OPTIONS.map(({ value, labelKey, Icon }) => {
             const isActive = theme === value;
             return (
@@ -92,10 +100,10 @@ export function SettingsPage() {
                 key={value}
                 type="button"
                 onClick={() => setTheme(value)}
-                className={`flex-1 min-h-12 flex flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium transition-ui focus-ring ${
+                className={`flex-1 min-h-12 flex flex-col items-center justify-center gap-1.5 rounded text-label-md transition-colors ${
                   isActive
-                    ? 'bg-surface-elevated text-content-primary shadow-sm'
-                    : 'text-content-secondary hover:text-content-primary'
+                    ? 'bg-surface-container-high text-on-surface'
+                    : 'text-on-surface-variant hover:text-on-surface'
                 }`}
               >
                 <Icon />
@@ -109,33 +117,31 @@ export function SettingsPage() {
       {/* Account */}
       {employee && (
         <section>
-          <p className="text-xs font-semibold uppercase tracking-wider text-content-secondary mb-2 ps-1">
-            {t('settings.account')}
-          </p>
-          <div className="bg-surface-elevated rounded-xl border border-border-default">
-            <div className="flex items-center justify-between py-3 ps-4 pe-4">
-              <span className="text-sm font-medium text-content-primary truncate">{employee.name}</span>
+          <SectionLabel>{t('settings.account')}</SectionLabel>
+          <div className="bg-surface-container border border-outline-variant rounded">
+            <div className="flex items-center justify-between gap-md p-lg">
+              <span className="text-label-lg text-on-surface truncate">{employee.name}</span>
               {!showLogoutConfirm ? (
                 <button
                   type="button"
                   onClick={() => setShowLogoutConfirm(true)}
-                  className="ms-4 flex-shrink-0 min-h-9 ps-4 pe-4 py-2 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-ui focus-ring"
+                  className="flex-shrink-0 min-h-10 px-md text-label-md font-semibold text-error border border-error rounded hover:bg-error/10 transition-colors"
                 >
                   {t('settings.logout')}
                 </button>
               ) : (
-                <div className="ms-4 flex items-center gap-2">
+                <div className="flex items-center gap-sm flex-shrink-0">
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="min-h-9 ps-3 pe-3 py-1.5 text-sm font-medium bg-red-600 text-white rounded-lg hover:bg-red-700 transition-ui focus-ring"
+                    className="min-h-10 px-md text-label-md font-semibold rounded bg-error-container text-on-error-container hover:opacity-90 transition-opacity"
                   >
                     {t('settings.logout_yes')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowLogoutConfirm(false)}
-                    className="min-h-9 ps-3 pe-3 py-1.5 text-sm font-medium text-content-primary bg-surface-secondary rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-ui focus-ring-secondary"
+                    className="min-h-10 px-md text-label-md font-semibold rounded border border-outline-variant text-on-surface hover:bg-surface-container-high transition-colors"
                   >
                     {t('settings.logout_no')}
                   </button>
@@ -148,32 +154,30 @@ export function SettingsPage() {
 
       {/* Expenses Display */}
       <section>
-        <p className="text-xs font-semibold uppercase tracking-wider text-content-secondary mb-2 ps-1">
-          {t('settings.expenses_display')}
-        </p>
-        <div className="bg-surface-elevated rounded-xl border border-border-default divide-y divide-border-default">
+        <SectionLabel>{t('settings.expenses_display')}</SectionLabel>
+        <div className="bg-surface-container border border-outline-variant rounded">
           <button
             type="button"
             role="switch"
             aria-checked={showStatusLabels}
             onClick={toggleStatusLabels}
-            className="w-full flex items-center justify-between py-3 ps-4 pe-4 focus-ring rounded-xl"
+            className="w-full flex items-center justify-between gap-md p-lg text-start"
           >
-            <div className="text-start">
-              <div className="text-sm font-medium text-content-primary">
+            <div className="min-w-0">
+              <div className="text-label-lg text-on-surface">
                 {t('settings.show_status_labels')}
               </div>
-              <div className="text-xs text-content-secondary mt-0.5">
+              <div className="text-body-md text-on-surface-variant mt-sm">
                 {t('settings.show_status_labels_hint')}
               </div>
             </div>
             <div
-              className={`ms-4 flex-shrink-0 w-11 h-6 rounded-full transition-colors duration-200 ${
-                showStatusLabels ? 'bg-primary-600' : 'bg-gray-300 dark:bg-gray-600'
+              className={`flex-shrink-0 w-11 h-6 rounded-xl transition-colors ${
+                showStatusLabels ? 'bg-ember' : 'bg-outline-variant'
               }`}
             >
               <div
-                className={`w-5 h-5 rounded-full bg-white shadow-sm mt-0.5 transition-transform duration-200 ${
+                className={`w-5 h-5 rounded-full bg-on-surface shadow-sm mt-0.5 transition-transform ${
                   showStatusLabels ? 'translate-x-5 ms-0.5' : 'translate-x-0.5'
                 }`}
               />
@@ -184,66 +188,69 @@ export function SettingsPage() {
 
       {/* Event Log — admin/support only */}
       {localStorage.getItem('pillars-debug-mode') && (
-      <section>
-        <button
-          type="button"
-          onClick={() => setShowLogs(!showLogs)}
-          className="w-full flex items-center justify-between py-2 ps-1 pe-1 focus-ring-secondary rounded"
-        >
-          <p className="text-xs font-semibold uppercase tracking-wider text-content-secondary">
-            {t('settings.event_log')}
-          </p>
-          <svg
-            className={`w-4 h-4 text-content-secondary transition-ui ${showLogs ? 'rotate-180' : ''}`}
-            fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"
+        <section>
+          <button
+            type="button"
+            onClick={() => setShowLogs(!showLogs)}
+            className="w-full flex items-center justify-between py-2 ps-1 pe-1"
           >
-            <path strokeLinecap="round" strokeLinejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-          </svg>
-        </button>
-
-        {showLogs && (
-          <div className="mt-2">
-            <p className="text-xs text-content-secondary mb-3 ps-1">
-              {t('settings.event_log_description')}
+            <p className="text-label-md uppercase tracking-wider text-on-surface-variant">
+              {t('settings.event_log')}
             </p>
-            {entries.length > 0 && (
-              <button
-                type="button"
-                onClick={clearLogs}
-                className="min-h-9 ps-3 pe-3 py-1.5 text-xs text-content-secondary hover:text-content-primary bg-surface-secondary hover:bg-gray-200 dark:hover:bg-gray-700 rounded-lg transition-ui mb-2"
-              >
-                {t('settings.clear_logs')}
-              </button>
-            )}
+            <svg
+              className={`w-4 h-4 text-on-surface-variant transition-transform ${
+                showLogs ? 'rotate-180' : ''
+              }`}
+              fill="none"
+              viewBox="0 0 24 24"
+              strokeWidth={2}
+              stroke="currentColor"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+            </svg>
+          </button>
 
-            {entries.length === 0 ? (
-              <p className="text-sm text-content-secondary py-6 text-center">{t('settings.no_logs')}</p>
-            ) : (
-              <div className="space-y-1 max-h-center overflow-y-auto">
-                {[...entries].reverse().map((entry, i) => (
-                  <div
-                    key={i}
-                    className={`ps-3 pe-3 py-2 rounded-lg text-xs font-mono ${getLogColor(entry.level)}`}
-                  >
-                    <div className="flex items-baseline gap-2 flex-wrap">
-                      <span className="text-content-secondary flex-shrink-0">{formatTime(entry.timestamp)}</span>
-                      <span className="font-semibold uppercase flex-shrink-0">{entry.source}</span>
-                      <span className="break-all">{entry.message}</span>
+          {showLogs && (
+            <div className="mt-sm">
+              <p className="text-body-md text-on-surface-variant mb-md ps-1">
+                {t('settings.event_log_description')}
+              </p>
+              {entries.length > 0 && (
+                <button
+                  type="button"
+                  onClick={clearLogs}
+                  className="min-h-10 px-md text-label-md text-on-surface-variant hover:text-on-surface bg-surface-container-low border border-outline-variant rounded transition-colors mb-sm"
+                >
+                  {t('settings.clear_logs')}
+                </button>
+              )}
+
+              {entries.length === 0 ? (
+                <p className="text-body-md text-on-surface-variant py-lg text-center">
+                  {t('settings.no_logs')}
+                </p>
+              ) : (
+                <div className="space-y-sm max-h-[60vh] overflow-y-auto">
+                  {[...entries].reverse().map((entry, i) => (
+                    <div key={i} className={`px-sm py-sm rounded text-code font-mono ${getLogClass(entry.level)}`}>
+                      <div className="flex items-baseline gap-2 flex-wrap">
+                        <span className="text-on-surface-variant flex-shrink-0">{formatTime(entry.timestamp)}</span>
+                        <span className="font-semibold uppercase flex-shrink-0">{entry.source}</span>
+                        <span className="break-all">{entry.message}</span>
+                      </div>
+                      {entry.data && (
+                        <pre className="mt-1 text-[10px] text-on-surface-variant overflow-x-auto whitespace-pre-wrap break-all">
+                          {JSON.stringify(entry.data, null, 2)}
+                        </pre>
+                      )}
                     </div>
-                    {entry.data && (
-                      <pre className="mt-1 text-[10px] text-content-secondary overflow-x-auto whitespace-pre-wrap break-all">
-                        {JSON.stringify(entry.data, null, 2)}
-                      </pre>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-      </section>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </section>
       )}
-
     </div>
   );
 }

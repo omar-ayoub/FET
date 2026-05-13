@@ -52,6 +52,17 @@ Bilingual (Arabic/English) offline-first PWA for field expense capture via voice
 - Language in localStorage `pillars-lang` (`'ar'` or `'en'`), default Arabic (RTL)
 - Self-host all fonts (no CDN) for offline support
 
+### Cairo Dusk Tokens (Phase 1)
+- **CSS Architecture**: `src/styles/` layered structure — `tokens.css` (@theme), `base.css` (resets + fonts), `utilities.css` (helpers), `components/` (per-component CSS)
+- **Surface palette**: `surface`, `surface-dim`, `surface-bright`, `surface-container-{lowest,low,,high,highest}`, `on-surface`, `on-surface-variant`, `outline`, `outline-variant`, `inverse-surface`, `inverse-on-surface`
+- **Role palettes**: `primary`, `on-primary`, `primary-container`, `on-primary-container`, `secondary`, `on-secondary`, `secondary-container`, `on-secondary-container`, `tertiary`, `on-tertiary`, `tertiary-container`, `on-tertiary-container`, `error`, `on-error`, `error-container`, `on-error-container` + `*-fixed` variants
+- **Brand accents**: `ember` (#EC5A2E), `obsidian` (#161B26), `linen` (#FBF8F2), `pistachio` (#89D7A8)
+- **Category palette**: `cat-food`, `cat-transport`, `cat-supplies`, `cat-venue`, `cat-equipment`, `cat-printing`, `cat-staff`, `cat-other`
+- **Typography**: `font-display`, `font-body` (IBM Plex Sans). Type scale: `text-display`, `text-headline-lg`, `text-headline-lg-mobile`, `text-headline-md`, `text-body-lg`, `text-body-md`, `text-label-lg`, `text-label-md`, `text-code`
+- **Radii**: `rounded-sm`, `rounded`, `rounded-md`, `rounded-lg`, `rounded-xl`, `rounded-full`
+- **Primitives**: `src/components/ui/` — Button, Card, Field, Chip, Badge, SectionHeader, AppHeader, BottomNav (barrel export in `index.ts`)
+- **Lint guards**: `npm run lint:rtl` (no physical-dir utilities), `npm run lint:hex` (no raw hex outside tokens.css)
+
 ### Backend Rules
 - SQLAlchemy 2.0+ only — `Mapped[]`/`mapped_column()`, NO legacy `Column()`
 - Pydantic V2 only — `BaseModel`, `Field`, `ConfigDict`, NO V1
@@ -351,3 +362,18 @@ docker compose exec api python -m app.cli.create_admin --name "Admin" --pin 9999
 - **Speed over polish** — minimize taps, pre-fill aggressively with AI
 - **Bilingual native** — Arabic RTL is default, logical properties everywhere
 - **Offline-first** — all data saved to IndexedDB before any network request
+
+<!-- SPECKIT START -->
+For additional context about technologies to be used, project structure,
+shell commands, and other important information, read the current plan
+<!-- SPECKIT END -->
+
+## Design Context
+
+Strategic and visual design context for this project lives in two root files, consumed by the `impeccable` skill and any frontend work:
+
+- **`PRODUCT.md`** — register, users, purpose, brand personality ("Confident, calm, fast"), anti-references (generic SaaS / Mint-Expensify / Western fintech / Material reference app), design principles, accessibility targets.
+- **`DESIGN.md`** — Cairo Dusk visual system. Creative North Star: *"The Cairo Dusk Dashboard"*. Streetlight Ember (#EC5A2E) is the single accent, used ≤10% of any screen. Flat by default; depth via the `surface-container` tonal ladder, not shadows. IBM Plex Sans for Latin + Arabic. 48px minimum interactive height. The expense-card 4px inline-start category stripe is the one sanctioned side-stripe — all other colored side-borders are forbidden.
+- **`.impeccable/design.json`** — machine-readable sidecar (component HTML/CSS snippets, tonal ramps, motion/shadow tokens) for tooling.
+
+Read these before frontend work. Update them via `/impeccable teach` (PRODUCT.md) or `/impeccable document` (DESIGN.md) — never edit by hand if regenerable.

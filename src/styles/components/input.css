@@ -1,0 +1,82 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.field-label {
+  font-size: var(--text-label-lg);
+  font-weight: var(--text-label-lg--font-weight);
+  letter-spacing: var(--text-label-lg--letter-spacing);
+  color: var(--color-on-surface-variant);
+}
+
+.field-input {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  background-color: var(--color-surface-container-highest);
+  border: 1px solid var(--color-outline-variant);
+  border-radius: var(--radius-DEFAULT);
+  color: var(--color-on-surface);
+  font-family: var(--font-body);
+  font-size: var(--text-body-md);
+  min-height: 48px;
+  padding-inline-start: 1rem;
+  padding-inline-end: 1rem;
+  transition-property: border-color, box-shadow;
+  transition-timing-function: var(--motion-easing);
+  transition-duration: var(--motion-duration);
+  width: 100%;
+}
+
+.field-input:focus-within {
+  outline: none;
+  border-color: var(--color-ember);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-ember) 35%, transparent);
+}
+
+.field-input textarea,
+.field-input input,
+.field-input select {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font: inherit;
+  min-height: 48px;
+  outline: none;
+  width: 100%;
+}
+
+.field-input textarea::placeholder,
+.field-input input::placeholder {
+  color: color-mix(in srgb, var(--color-on-surface-variant) 65%, transparent);
+}
+
+.field-input textarea {
+  padding-block: 0.75rem;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.field-input select {
+  appearance: none;
+  cursor: pointer;
+}
+
+.field-helper {
+  font-size: var(--text-label-md);
+  color: var(--color-on-surface-variant);
+  margin-top: 0.125rem;
+  line-height: 1.4;
+}
+
+.field-error {
+  border-color: var(--color-error) !important;
+  box-shadow: 0 0 0 1px var(--color-error) !important;
+}
+
+.field-error-text {
+  font-size: var(--text-label-md);
+  color: var(--color-error);
+}

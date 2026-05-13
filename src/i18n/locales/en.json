@@ -56,7 +56,10 @@
     "back_to_login": "Back to sign in",
     "setup_success": "Password set successfully. You can now sign in.",
     "reset_success": "Password reset successfully. You can now sign in.",
-    "submitting": "Sending..."
+    "submitting": "Sending...",
+    "strength_weak": "Weak",
+    "strength_fair": "Fair",
+    "strength_strong": "Strong"
   },
   "recorder": {
     "hold_to_record": "Hold to record",
@@ -177,7 +180,13 @@
     "sync_error_auth": "Session expired — please log in again.",
     "sync_error_server": "Server error — we'll retry automatically.",
     "sync_error_generic": "Upload failed — tap to retry.",
-    "retry_hint": "Tap to open and retry"
+    "retry_hint": "Tap to open and retry",
+    "filter_all_categories": "All categories",
+    "filter_all_time": "All time",
+    "filter_week": "This week",
+    "filter_month": "This month",
+    "filter_no_results": "No expenses match your filters",
+    "filtered_total": "Total in view"
   },
   "autocomplete": {
     "no_results": "No matches found"
@@ -270,6 +279,10 @@
     "enable": "Enable",
     "not_now": "Not now",
     "settings_toggle_label": "Use biometric for login",
-    "unavailable": "Biometric not available on this device"
+    "unavailable": "Biometric not available on this device",
+    "enrolling": "Enrolling…",
+    "enroll_cancelled": "Biometric setup was cancelled. Tap \"Enable\" to try again.",
+    "enroll_already_exists": "A credential already exists for this device. Try logging in with biometrics instead.",
+    "enroll_failed": "Setup failed. Please try again."
   }
 }

@@ -1,0 +1,90 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: var(--radius-DEFAULT);
+  font-family: var(--font-body);
+  font-size: var(--text-label-lg);
+  font-weight: var(--text-label-lg--font-weight);
+  letter-spacing: var(--text-label-lg--letter-spacing);
+  line-height: var(--text-label-lg--line-height);
+  min-height: 48px;
+  padding-inline-start: 1rem;
+  padding-inline-end: 1rem;
+  transition-property: color, background-color, border-color, opacity, box-shadow;
+  transition-timing-function: var(--motion-easing);
+  transition-duration: var(--motion-duration);
+  cursor: pointer;
+  border: none;
+}
+
+.btn:focus-visible {
+  box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-ember);
+  outline: none;
+}
+
+.btn-primary {
+  background-color: var(--color-ember);
+  color: var(--color-obsidian);
+}
+
+.btn-primary:hover {
+  filter: brightness(0.95);
+}
+
+.btn-primary:active {
+  filter: brightness(0.9);
+}
+
+.btn-secondary {
+  background-color: transparent;
+  color: var(--color-on-surface);
+  border: 2px solid var(--color-on-surface);
+}
+
+.btn-secondary:hover {
+  background-color: var(--color-surface-container);
+}
+
+.btn-ghost {
+  background-color: transparent;
+  color: var(--color-on-surface);
+}
+
+.btn-ghost:hover {
+  background-color: var(--color-surface-container);
+}
+
+.btn-danger {
+  background-color: var(--color-error-container);
+  color: var(--color-on-error-container);
+}
+
+.btn-sm {
+  min-height: 40px;
+  padding-inline-start: 0.75rem;
+  padding-inline-end: 0.75rem;
+  font-size: var(--text-label-md);
+  font-weight: var(--text-label-md--font-weight);
+  letter-spacing: var(--text-label-md--letter-spacing);
+  line-height: var(--text-label-md--line-height);
+}
+
+.btn-icon {
+  min-height: 48px;
+  min-width: 48px;
+  padding-inline-start: 0;
+  padding-inline-end: 0;
+}
+
+.btn[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.btn[aria-busy="true"] {
+  cursor: wait;
+  pointer-events: none;
+}

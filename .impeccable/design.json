@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-05-13T00:00:00Z",
+  "title": "Design System: Pillars Voice Ops — Cairo Dusk",
+  "extensions": {
+    "colorMeta": {
+      "ember": {
+        "role": "primary",
+        "displayName": "Streetlight Ember",
+        "canonical": "#EC5A2E",
+        "tonalRamp": ["oklch(20% 0.12 35)", "oklch(30% 0.14 35)", "oklch(40% 0.16 35)", "oklch(50% 0.18 35)", "oklch(60% 0.19 35)", "oklch(67% 0.18 35)", "oklch(78% 0.13 35)", "oklch(92% 0.05 35)"]
+      },
+      "obsidian": {
+        "role": "secondary",
+        "displayName": "Cairo Obsidian",
+        "canonical": "#161B26",
+        "tonalRamp": ["oklch(15% 0.02 254)", "oklch(22% 0.025 254)", "oklch(30% 0.03 254)", "oklch(40% 0.035 254)", "oklch(50% 0.04 254)", "oklch(60% 0.04 254)", "oklch(75% 0.03 254)", "oklch(92% 0.015 254)"]
+      },
+      "linen": {
+        "role": "neutral",
+        "displayName": "Linen",
+        "canonical": "#FBF8F2",
+        "tonalRamp": ["oklch(20% 0.008 80)", "oklch(35% 0.008 80)", "oklch(50% 0.008 80)", "oklch(65% 0.008 80)", "oklch(78% 0.008 80)", "oklch(88% 0.008 80)", "oklch(95% 0.006 80)", "oklch(98% 0.004 80)"]
+      },
+      "pistachio": {
+        "role": "tertiary",
+        "displayName": "Pistachio",
+        "canonical": "#89D7A8",
+        "tonalRamp": ["oklch(20% 0.07 150)", "oklch(35% 0.10 150)", "oklch(50% 0.13 150)", "oklch(62% 0.14 150)", "oklch(75% 0.13 150)", "oklch(82% 0.10 150)", "oklch(90% 0.06 150)", "oklch(96% 0.02 150)"]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Cairo Night Surface",
+        "canonical": "#16130c",
+        "tonalRamp": ["#110e07", "#16130c", "#1e1b14", "#221f17", "#2d2a21", "#38342c", "#3d3930", "#e9e2d5"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Hero numbers and largest moments. One per screen, at most." },
+      "headline": { "displayName": "Headline Large", "purpose": "Page titles. Mobile token (headline-lg-mobile) is mandatory under 640px." },
+      "title": { "displayName": "Headline Medium", "purpose": "Section headers, card titles, modal titles." },
+      "body": { "displayName": "Body Medium", "purpose": "Default body text. Cap line length 65–75ch in admin contexts." },
+      "label": { "displayName": "Label Large", "purpose": "Button text, field labels, primary chips." }
+    },
+    "shadows": [
+      { "name": "focus-ring", "value": "0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-ember)", "purpose": "Double-ring focus indicator on buttons — surface inner, ember outer." },
+      { "name": "field-focus", "value": "0 0 0 1px var(--color-ember)", "purpose": "Single-pixel ember halo for input focus state." },
+      { "name": "field-error", "value": "0 0 0 1px var(--color-error)", "purpose": "Single-pixel error halo for invalid field state." }
+    ],
+    "motion": [
+      { "name": "motion-easing", "value": "cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "Default ease-out for all state transitions. No bounce, no elastic." },
+      { "name": "motion-duration", "value": "150ms", "purpose": "Default transition duration for color, background, border, opacity, box-shadow." }
+    ],
+    "breakpoints": [
+      { "name": "mobile", "value": "640px" },
+      { "name": "tablet", "value": "768px" },
+      { "name": "desktop", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Streetlight Ember on Cairo Obsidian. Reserved for the single primary action per screen.",
+      "html": "<button class=\"ds-btn-primary\">Save expense</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 48px; padding: 0 1rem; background: #EC5A2E; color: #161B26; border: none; border-radius: 0.25rem; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 0.875rem; font-weight: 600; letter-spacing: 0.02em; line-height: 1.25rem; cursor: pointer; transition: filter 150ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-primary:hover { filter: brightness(0.95); } .ds-btn-primary:active { filter: brightness(0.9); } .ds-btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 2px #16130c, 0 0 0 4px #EC5A2E; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Transparent with 2px on-surface border. For secondary actions where ember would over-promote.",
+      "html": "<button class=\"ds-btn-secondary\">Cancel</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 48px; padding: 0 1rem; background: transparent; color: #e9e2d5; border: 2px solid #e9e2d5; border-radius: 0.25rem; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 0.875rem; font-weight: 600; letter-spacing: 0.02em; line-height: 1.25rem; cursor: pointer; transition: background 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-secondary:hover { background: #221f17; }"
+    },
+    {
+      "name": "Expense Card (with category stripe)",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Tonally-lifted card with a 4px inline-start category stripe — the one sanctioned side-stripe in this system.",
+      "html": "<article class=\"ds-card ds-card-accent\" style=\"--cat-color: #F59E0B\"><div class=\"ds-card-row\"><span class=\"ds-card-cat\">Food &amp; Beverage</span><span class=\"ds-card-amount\">EGP 240</span></div><div class=\"ds-card-vendor\">Cilantro · 14 May, 21:08</div></article>",
+      "css": ".ds-card { background: #221f17; color: #e9e2d5; border: 1px solid #45474c; border-radius: 0.375rem; padding: 1rem; font-family: 'IBM Plex Sans', system-ui, sans-serif; } .ds-card-accent { border-inline-start: 4px solid var(--cat-color, #45474c); } .ds-card-row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; } .ds-card-cat { font-size: 0.75rem; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: #c6c6cc; } .ds-card-amount { font-size: 1.125rem; font-weight: 600; color: #e9e2d5; } .ds-card-vendor { margin-top: 0.25rem; font-size: 1rem; color: #e9e2d5; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "field-input",
+      "description": "48px-tall input with surface-container-low background and ember focus halo.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Vendor</span><span class=\"ds-field-input\"><input type=\"text\" placeholder=\"e.g. Cilantro\" /></span></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 0.25rem; font-family: 'IBM Plex Sans', system-ui, sans-serif; } .ds-field-label { font-size: 0.875rem; font-weight: 600; letter-spacing: 0.02em; color: #e9e2d5; } .ds-field-input { display: flex; align-items: center; min-height: 48px; padding: 0 0.75rem; background: #1e1b14; border: 1px solid #45474c; border-radius: 0.25rem; transition: border-color 150ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-field-input:focus-within { border-color: #EC5A2E; box-shadow: 0 0 0 1px #EC5A2E; } .ds-field-input input { width: 100%; background: transparent; border: none; outline: none; color: #e9e2d5; font: inherit; min-height: 48px; }"
+    },
+    {
+      "name": "Status Chip (pistachio = synced)",
+      "kind": "chip",
+      "refersTo": "chip-status",
+      "description": "Quiet status chip — color mixed 10% with transparent for the background, full color for the text.",
+      "html": "<span class=\"ds-chip-status\" style=\"--tone: #89D7A8\">Synced</span>",
+      "css": ".ds-chip-status { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.25rem 0.75rem; border-radius: 0.75rem; background: color-mix(in oklch, var(--tone) 10%, transparent); color: var(--tone); font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 0.75rem; font-weight: 500; letter-spacing: 0.04em; line-height: 1rem; text-transform: uppercase; white-space: nowrap; }"
+    },
+    {
+      "name": "Bottom Navigation Item",
+      "kind": "nav",
+      "refersTo": "bottom-nav",
+      "description": "Icon-above-label nav item, 48px tall. Active state uses on-surface; ember is reserved for action.",
+      "html": "<a class=\"ds-nav-item ds-nav-active\" href=\"#\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1V9.5z\"/></svg><span>Home</span></a>",
+      "css": ".ds-nav-item { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.125rem; min-height: 48px; min-width: 48px; padding: 0.25rem 0.5rem; color: #c6c6cc; text-decoration: none; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 0.75rem; font-weight: 500; letter-spacing: 0.04em; line-height: 1rem; text-transform: uppercase; transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-nav-item:hover { color: #e9e2d5; } .ds-nav-active { color: #e9e2d5; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Cairo Dusk Dashboard",
+    "overview": "Cairo Dusk is a warm-dark interface for people working in the field at the edge of daylight. The room is dim — a hotel ballroom at 1am, a venue load-out under sodium streetlights, the back of a van — and one ember accent does almost all the work. Neutrals are tinted toward warm brown, never neutral gray; the obsidian background reads as deep, not cold; the ember (#EC5A2E) appears rarely enough that when it does, it means 'act now.' Everything else recedes so the user's expense, their receipt, their voice transcript can stay center stage. This system explicitly rejects the generic SaaS-dashboard aesthetic, the Mint/Expensify/QuickBooks finance-app reflex, the Western-default fintech of navy + gold, and the look of a Google Material reference app.",
+    "keyCharacteristics": [
+      "One ember accent, used sparingly (≤10% of any screen), against a warm-tinted obsidian field.",
+      "IBM Plex Sans for both Latin and Arabic, sized for reading at arm's length under sun or low light.",
+      "Flat by default. Depth comes from tonal surface containers, not shadows.",
+      "48px minimum interactive height; 44×44px tap target floor.",
+      "Logical properties throughout (ps-/pe-/ms-/me-); RTL is the default, not the adaptation.",
+      "Category color appears as a 4px inline-start stripe on cards — the one sanctioned use of a side-stripe in this system."
+    ],
+    "rules": [
+      { "name": "The One Ember Rule", "body": "Streetlight Ember covers ≤10% of any given screen. Its rarity is its meaning. If two ember elements compete on one screen, one of them is wrong.", "section": "colors" },
+      { "name": "The No-Cold-Neutral Rule", "body": "Every neutral is tinted toward the obsidian hue. #000, #fff, and untinted grays are forbidden on primary surfaces; they read as foreign against the warm field.", "section": "colors" },
+      { "name": "The Color-Plus-Shape Rule", "body": "Status and category are never communicated by color alone. Pair every color signal with an icon, label, or shape.", "section": "colors" },
+      { "name": "The Western Digits Rule", "body": "Numerals always render in Western digits (0–9) regardless of UI language. Arabic-Indic numerals (٠–٩) are forbidden.", "section": "typography" },
+      { "name": "The Two-Headline Rule", "body": "Headline Large has a mobile-specific token because the same 2rem that reads as confident on desktop reads as bombastic on a phone. Use text-headline-lg-mobile under 640px.", "section": "typography" },
+      { "name": "The Logical-Property Rule", "body": "Typography never uses text-left or text-right. Only text-start, text-end.", "section": "typography" },
+      { "name": "The Flat-At-Rest Rule", "body": "Surfaces are flat at rest. Shadows appear only in response to state — focus, validation error, pressed.", "section": "elevation" },
+      { "name": "The Tonal-Ladder Rule", "body": "When you need depth, climb the surface-container ladder. Don't reach for box-shadow first.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do use Streetlight Ember (#EC5A2E) sparingly — primary button, record-button core, focus ring, active state. Nothing else.",
+      "Do keep every neutral tinted toward obsidian. Use surface, on-surface, outline-variant, never #000, #fff, or untinted grays.",
+      "Do climb the surface-container tonal ladder when you need depth.",
+      "Do use IBM Plex Sans for both Latin and Arabic.",
+      "Do use logical properties: ps-* / pe-* / ms-* / me-* / text-start / text-end.",
+      "Do render numerals in Western digits regardless of UI language.",
+      "Do pair every color-coded state with an icon, label, or shape.",
+      "Do enforce 48px minimum interactive height, 44×44px tap-target floor.",
+      "Do show sync state and offline status visibly and calmly."
+    ],
+    "donts": [
+      "Don't ship the generic SaaS dashboard. No purple gradients, no hero-metric template, no identical icon-headline-text card grids, no glassmorphism.",
+      "Don't reach for Mint / Expensify / QuickBooks reflexes. No navy + green, no pie charts, no 'spending insights' framing.",
+      "Don't use navy + gold or cold corporate fintech neutrals.",
+      "Don't make the UI look like a Material 3 reference app. No FAB-as-default, no all-caps Roboto.",
+      "Don't use border-inline-start/-end greater than 1px as a colored accent — except for the sanctioned expense-card category stripe.",
+      "Don't use background-clip: text with a gradient.",
+      "Don't use Arabic-Indic numerals (٠–٩).",
+      "Don't use physical-direction utilities (pl-*, pr-*, text-left, text-right).",
+      "Don't hardcode hex values outside src/styles/tokens.css.",
+      "Don't nest cards.",
+      "Don't use floating labels on inputs.",
+      "Don't add a box-shadow at rest.",
+      "Don't use em dashes (—) or double hyphens (--) in UI copy.",
+      "Don't add exclamation marks, celebratory micro-copy, or apologetic error language."
+    ]
+  }
+}

@@ -9,12 +9,15 @@
     "test": "vitest",
     "test:ci": "vitest run --coverage",
     "test:e2e": "playwright test",
-    "lint": "eslint src/",
-    "typecheck": "tsc --noEmit"
+    "lint": "eslint src/ && npm run lint:rtl && npm run lint:hex",
+    "typecheck": "tsc --noEmit",
+    "lint:rtl": "node scripts/lint-rtl.mjs",
+    "lint:hex": "node scripts/lint-hex.mjs"
   },
   "dependencies": {
     "@simplewebauthn/browser": "^13.3.0",
     "browser-image-compression": "^2.0.2",
+    "clsx": "^2.1.1",
     "dexie": "^4.3.0",
     "dexie-react-hooks": "^4.2.0",
     "heic2any": "^0.0.4",

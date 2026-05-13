@@ -10,12 +10,22 @@ import {
   getLastBiometricEmail,
   authenticateWithBiometric,
 } from '../services/webauthnService';
+import { Button } from '../components/ui';
+import { AuthShell } from '../components/auth/AuthShell';
+import {
+  MailIcon,
+  LockIcon,
+  EyeIcon,
+  EyeOffIcon,
+  ArrowForwardIcon,
+  FingerprintIcon,
+} from '../components/auth/icons';
 
 export function LoginPage() {
   const { t } = useTranslation();
   const { login, loginWithToken } = useAuth();
   const location = useLocation();
-  const successMessage = (location.state as any)?.message ?? null;
+  const successMessage = (location.state as { message?: string } | null)?.message ?? null;
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -25,6 +35,7 @@ export function LoginPage() {
   const [biometricLoading, setBiometricLoading] = useState(false);
 
   const isOffline = !navigator.onLine;
+  const isBusy = isLoading || biometricLoading;
 
   useEffect(() => {
     isBiometricAvailable().then((available) => {
@@ -59,10 +70,11 @@ export function LoginPage() {
           case 'account_deactivated':
             setError(t('login.error_account_deactivated'));
             break;
-          case 'rate_limited':
+          case 'rate_limited': {
             const minutes = Math.ceil(result.retryAfter / 60);
             setError(t('login.error_rate_limited', { minutes }));
             break;
+          }
           case 'network_error':
             setError(t('login.error_network'));
             break;
@@ -91,8 +103,8 @@ export function LoginPage() {
     try {
       const response: LoginResponse = await authenticateWithBiometric(loginEmail);
       loginWithToken(response);
-    } catch (err: any) {
-      const msg = err?.message ?? '';
+    } catch (err) {
+      const msg = (err as Error)?.message ?? '';
       if (msg === 'no_credentials') {
         setError(t('login.biometric_not_enrolled'));
       } else if (msg.includes('cancel') || msg.includes('abort') || msg.includes('NotAllowedError')) {
@@ -107,136 +119,142 @@ export function LoginPage() {
 
   if (isOffline) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen ps-4 pe-4">
-        <h1 className="text-2xl font-bold text-content-primary mb-4">{t('login.title')}</h1>
-        <div className="text-content-error text-center mb-4">
+      <AuthShell title={t('login.title')} showBrand subtitle={t('login.subtitle')}>
+        <div
+          role="alert"
+          className="rounded border border-error bg-error-container/40 text-on-error-container px-md py-sm text-body-md"
+        >
           {t('login.error_offline')}
         </div>
-      </div>
+      </AuthShell>
     );
   }
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen ps-4 pe-4">
-      <h1 className="text-2xl font-bold text-content-primary mb-2">{t('login.title')}</h1>
-      <p className="text-content-secondary mb-8 text-center">{t('login.subtitle')}</p>
-
+    <AuthShell title={t('login.title')} showBrand subtitle={t('login.subtitle')}>
       {successMessage && (
-        <div className="w-full max-w-sm mb-4 p-3 bg-success-bg text-success-default rounded text-sm text-center">
+        <div
+          role="status"
+          className="rounded border border-tertiary bg-tertiary-container/30 text-tertiary px-md py-sm text-body-md"
+        >
           {successMessage}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="w-full max-w-sm">
-        {/* Email Field */}
-        <div className="mb-4">
-          <label htmlFor="email" className="block text-sm font-medium text-content-primary mb-2">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-lg" noValidate>
+        {/* Email */}
+        <div className="flex flex-col gap-sm">
+          <label htmlFor="email" className="text-label-lg text-on-surface-variant">
             {t('login.email_placeholder')}
           </label>
-          <input
-            id="email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder={t('login.email_placeholder')}
-            disabled={isLoading || biometricLoading}
-            className="w-full h-12 px-3 rounded border border-border-default bg-bg-secondary text-content-primary placeholder-content-tertiary focus:outline-none focus:ring-2 focus:ring-accent-default disabled:opacity-50"
-            autoComplete="email"
-            required
-          />
+          <div className="relative flex items-center">
+            <span className="absolute start-3 inset-y-0 flex items-center text-on-surface-variant pointer-events-none">
+              <MailIcon />
+            </span>
+            <input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="user@pillars.ops"
+              disabled={isBusy}
+              autoComplete="email"
+              required
+              className="w-full h-14 ps-11 pe-md bg-surface-container-highest border border-outline-variant rounded text-on-surface text-body-md placeholder:text-on-surface-variant/60 focus:outline-none focus:border-ember focus:ring-2 focus:ring-ember/35 disabled:opacity-50 transition-colors"
+            />
+          </div>
         </div>
 
-        {/* Password Field */}
-        <div className="mb-6">
-          <div className="flex justify-between items-center mb-2">
-            <label htmlFor="password" className="block text-sm font-medium text-content-primary">
-              {t('login.password_placeholder')}
-            </label>
+        {/* Password */}
+        <div className="flex flex-col gap-sm">
+          <label htmlFor="password" className="text-label-lg text-on-surface-variant">
+            {t('login.password_placeholder')}
+          </label>
+          <div className="relative flex items-center">
+            <span className="absolute start-3 inset-y-0 flex items-center text-on-surface-variant pointer-events-none">
+              <LockIcon />
+            </span>
+            <input
+              id="password"
+              type={showPassword ? 'text' : 'password'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              disabled={isBusy}
+              autoComplete="current-password"
+              required
+              className="w-full h-14 ps-11 pe-11 bg-surface-container-highest border border-outline-variant rounded text-on-surface text-body-md placeholder:text-on-surface-variant/60 focus:outline-none focus:border-ember focus:ring-2 focus:ring-ember/35 disabled:opacity-50 transition-colors"
+            />
             <button
               type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="text-xs text-accent-default hover:text-accent-hover disabled:opacity-50"
-              disabled={isLoading || biometricLoading}
+              onClick={() => setShowPassword((s) => !s)}
+              disabled={isBusy}
+              aria-label={showPassword ? t('login.hide_password') : t('login.show_password')}
+              className="absolute end-3 inset-y-0 flex items-center text-on-surface-variant hover:text-on-surface transition-colors disabled:opacity-50"
             >
-              {showPassword ? t('login.hide_password') : t('login.show_password')}
+              {showPassword ? <EyeOffIcon /> : <EyeIcon />}
             </button>
           </div>
-          <input
-            id="password"
-            type={showPassword ? 'text' : 'password'}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder={t('login.password_placeholder')}
-            disabled={isLoading || biometricLoading}
-            className="w-full h-12 px-3 rounded border border-border-default bg-bg-secondary text-content-primary placeholder-content-tertiary focus:outline-none focus:ring-2 focus:ring-accent-default disabled:opacity-50"
-            autoComplete="current-password"
-            required
-          />
         </div>
 
-        {/* Error Message */}
+        {/* Error */}
         {error && (
-          <div className="mb-4 p-3 bg-error-bg text-error-default rounded text-sm">
+          <div
+            role="alert"
+            className="rounded border border-error bg-error-container/40 text-on-error-container px-md py-sm text-body-md"
+          >
             {error}
           </div>
         )}
 
-        {/* Submit Button */}
-        <button
+        {/* Submit */}
+        <Button
           type="submit"
-          disabled={isLoading || biometricLoading || !email || !password}
-          className="w-full h-12 bg-accent-default text-white font-medium rounded hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors mb-4"
+          variant="primary"
+          fullWidth
+          loading={isLoading}
+          disabled={isBusy || !email || !password}
+          iconEnd={<ArrowForwardIcon />}
+          className="mt-1"
         >
           {isLoading ? t('login.logging_in') : t('login.submit')}
-        </button>
+        </Button>
 
-        {/* Forgot Password Link */}
-        <div className="text-center">
-          <a
-            href="/forgot-password"
-            className="text-sm text-accent-default hover:text-accent-hover"
-          >
-            {t('login.forgot_password')}
-          </a>
-        </div>
+        {/* Biometric */}
+        {biometricAvailable && (
+          <>
+            <div className="flex items-center gap-md mt-1">
+              <div className="h-px flex-1 bg-outline-variant" />
+              <span className="text-label-md uppercase tracking-widest text-on-surface-variant">
+                {t('login.or')}
+              </span>
+              <div className="h-px flex-1 bg-outline-variant" />
+            </div>
+
+            <Button
+              type="button"
+              variant="secondary"
+              fullWidth
+              loading={biometricLoading}
+              disabled={isBusy}
+              onClick={handleBiometricLogin}
+              iconStart={<FingerprintIcon className="text-ember" />}
+              className="!border-ember"
+            >
+              {biometricLoading ? t('login.biometric_verifying') : t('login.biometric_login')}
+            </Button>
+          </>
+        )}
       </form>
 
-      {/* Biometric Login */}
-      {biometricAvailable && (
-        <div className="mt-6 w-full max-w-sm">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="flex-1 h-px bg-border-default" />
-            <span className="text-xs text-content-tertiary">{t('login.or')}</span>
-            <div className="flex-1 h-px bg-border-default" />
-          </div>
-          <button
-            type="button"
-            onClick={handleBiometricLogin}
-            disabled={isLoading || biometricLoading}
-            className="w-full h-12 flex items-center justify-center gap-3 rounded border-2 border-accent-default text-accent-default font-medium hover:bg-accent-default hover:text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-          >
-            {biometricLoading ? (
-              <span className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
-            ) : (
-              <BiometricIcon />
-            )}
-            {biometricLoading ? t('login.biometric_verifying') : t('login.biometric_login')}
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function BiometricIcon() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 2a4 4 0 0 0-4 4" />
-      <path d="M20 12c0 4.418-3.582 8-8 8S4 16.418 4 12" />
-      <path d="M12 12c0-1.105.895-2 2-2" />
-      <path d="M8 12a4 4 0 0 1 8 0" />
-      <path d="M12 6v2" />
-      <path d="M12 16v2" />
-    </svg>
+      <div className="flex justify-between items-center mt-sm">
+        <a
+          href="/forgot-password"
+          className="text-label-md text-on-surface-variant hover:text-ember underline decoration-outline-variant hover:decoration-ember transition-colors"
+        >
+          {t('login.forgot_password')}
+        </a>
+      </div>
+    </AuthShell>
   );
 }

@@ -1,0 +1,54 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: var(--radius-xl);
+  font-size: var(--text-label-md);
+  font-weight: var(--text-label-md--font-weight);
+  letter-spacing: var(--text-label-md--letter-spacing);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.chip-sm {
+  padding-block: 0.125rem;
+  padding-inline-start: 0.5rem;
+  padding-inline-end: 0.5rem;
+  font-size: var(--text-label-md);
+  font-weight: var(--text-label-md--font-weight);
+  line-height: var(--text-label-md--line-height);
+}
+
+.chip-md {
+  padding-block: 0.25rem;
+  padding-inline-start: 0.75rem;
+  padding-inline-end: 0.75rem;
+  font-size: var(--text-label-md);
+  font-weight: var(--text-label-md--font-weight);
+  line-height: var(--text-label-md--line-height);
+}
+
+.chip-status {
+  background-color: color-mix(in oklch, var(--tone) 10%, transparent);
+  color: var(--tone);
+}
+
+.chip-category {
+  background-color: color-mix(in oklch, var(--tone) 10%, transparent);
+  color: var(--tone);
+}
+
+.chip-solid {
+  background-color: var(--color-ember);
+  color: var(--color-obsidian);
+}
+
+.chip-outline {
+  background-color: transparent;
+  border: 1px solid var(--color-outline-variant);
+  color: var(--color-on-surface);
+}
+
+.chip-pressed {
+  border: 2px solid var(--color-ember);
+}

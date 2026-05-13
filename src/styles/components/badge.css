@@ -1,0 +1,24 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--text-label-md);
+  font-weight: var(--text-label-md--font-weight);
+  letter-spacing: var(--text-label-md--letter-spacing);
+  text-transform: uppercase;
+  padding-block: 0.125rem;
+  padding-inline-start: 0.375rem;
+  padding-inline-end: 0.375rem;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+
+.badge-solid {
+  background-color: var(--color-ember);
+  color: var(--color-obsidian);
+}
+
+.badge-outline {
+  background-color: transparent;
+  border: 1px solid var(--color-outline-variant);
+  color: var(--color-on-surface);
+}

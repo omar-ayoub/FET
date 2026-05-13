@@ -1,7 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
-import { beginRegistration, isBiometricAvailable, isBiometricEnrolled } from '../services/webauthnService';
+import {
+  beginRegistration,
+  isBiometricAvailable,
+  isBiometricEnrolled,
+} from '../services/webauthnService';
+import { Button } from './ui';
+import { FingerprintIcon } from './auth/icons';
 
 interface BiometricEnrollPromptProps {
   onDismiss: () => void;
@@ -28,14 +34,15 @@ export function BiometricEnrollPrompt({ onDismiss }: BiometricEnrollPromptProps)
 
       await beginRegistration(token);
       onDismiss();
-    } catch (err: any) {
-      const msg: string = err?.name ?? err?.message ?? String(err);
+    } catch (err) {
+      const e = err as { name?: string; message?: string };
+      const msg = e?.name ?? e?.message ?? String(err);
       if (msg === 'NotAllowedError' || msg.includes('cancel') || msg.includes('abort')) {
-        setError('Biometric setup was cancelled. Tap "Enable" to try again.');
+        setError(t('biometric.enroll_cancelled'));
       } else if (msg === 'InvalidStateError') {
-        setError('A credential already exists for this device. Try logging in with biometrics instead.');
+        setError(t('biometric.enroll_already_exists'));
       } else {
-        setError(`Setup failed: ${msg}`);
+        setError(t('biometric.enroll_failed'));
       }
       console.error('Biometric enrollment failed:', err);
     } finally {
@@ -48,48 +55,62 @@ export function BiometricEnrollPrompt({ onDismiss }: BiometricEnrollPromptProps)
     onDismiss();
   };
 
-  // Check if biometric is available and not already enrolled
-  const isAvailable = typeof window !== 'undefined' &&
+  const isAvailable =
+    typeof window !== 'undefined' &&
     'PublicKeyCredential' in window &&
     !isBiometricEnrolled() &&
     !localStorage.getItem('pillars-webauthn-prompt-dismissed');
 
-  if (!isAvailable) {
-    return null;
-  }
+  if (!isAvailable) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-bg-primary rounded-lg shadow-lg max-w-md w-full">
-        <div className="p-6">
-          <h2 className="text-xl font-bold text-content-primary mb-2">
+    <div
+      className="fixed inset-0 bg-surface/80 backdrop-blur-sm flex items-end md:items-center justify-center z-50 p-md"
+      onClick={handleNotNow}
+      role="presentation"
+    >
+      <div
+        className="bg-surface-container border border-outline-variant rounded-lg w-full max-w-md overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="biometric-prompt-title"
+      >
+        <div className="p-lg flex flex-col items-center text-center gap-md">
+          <div className="w-16 h-16 rounded-full bg-ember/10 border-2 border-ember flex items-center justify-center text-ember">
+            <FingerprintIcon />
+          </div>
+          <h2
+            id="biometric-prompt-title"
+            className="text-headline-md font-display text-on-surface"
+          >
             {t('biometric.prompt_title')}
           </h2>
-          <p className="text-content-secondary mb-6">
-            {t('biometric.prompt_body')}
-          </p>
+          <p className="text-body-md text-on-surface-variant">{t('biometric.prompt_body')}</p>
           {error && (
-            <div className="text-error-default text-sm mb-4">
+            <div
+              role="alert"
+              className="w-full rounded border border-error bg-error-container/40 text-on-error-container px-md py-sm text-body-md text-start"
+            >
               {error}
             </div>
           )}
         </div>
 
-        <div className="bg-bg-secondary p-6 border-t border-border-default flex gap-3">
-          <button
-            onClick={handleNotNow}
+        <div className="bg-surface-container-low p-md border-t border-outline-variant flex flex-col gap-sm">
+          <Button
+            variant="primary"
+            fullWidth
+            loading={isLoading}
             disabled={isLoading}
-            className="flex-1 h-12 bg-bg-tertiary text-content-primary rounded hover:bg-border-default transition-colors font-medium disabled:opacity-50"
-          >
-            {t('biometric.not_now')}
-          </button>
-          <button
             onClick={handleEnable}
-            disabled={isLoading}
-            className="flex-1 h-12 bg-accent-default text-white rounded hover:bg-accent-hover transition-colors font-medium disabled:opacity-50"
+            iconStart={<FingerprintIcon />}
           >
-            {isLoading ? '...' : t('biometric.enable')}
-          </button>
+            {isLoading ? t('biometric.enrolling') : t('biometric.enable')}
+          </Button>
+          <Button variant="ghost" fullWidth disabled={isLoading} onClick={handleNotNow}>
+            {t('biometric.not_now')}
+          </Button>
         </div>
       </div>
     </div>

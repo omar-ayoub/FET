@@ -1,0 +1,13 @@
+.surface-canvas {
+  background-color: var(--color-surface);
+  color: var(--color-on-surface);
+}
+
+.surface-sunken {
+  background-color: var(--color-surface-container-low);
+}
+
+.surface-raised {
+  background-color: var(--color-surface-container);
+  border: 1px solid var(--color-outline-variant);
+}

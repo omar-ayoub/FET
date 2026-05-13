@@ -1,0 +1,197 @@
+@theme {
+  /* ─── Legacy primary palette (navy blue, oklch) ──────────────────────────── */
+  --font-sans: 'Inter', 'Noto Sans Arabic', ui-sans-serif, system-ui, sans-serif;
+
+  --spacing-safe-top: env(safe-area-inset-top);
+  --spacing-safe-bottom: env(safe-area-inset-bottom);
+  --spacing-safe-left: env(safe-area-inset-left);
+  --spacing-safe-right: env(safe-area-inset-right);
+
+  --height-screen-safe: calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  --min-height-screen-safe: calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+
+  --inset-safe-top: env(safe-area-inset-top);
+  --inset-safe-bottom: env(safe-area-inset-bottom);
+
+  --min-height-center: 60vh;
+  --max-height-center: 60vh;
+
+  --color-primary-50:  oklch(96% 0.012 254);
+  --color-primary-100: oklch(90% 0.026 254);
+  --color-primary-200: oklch(81% 0.048 254);
+  --color-primary-300: oklch(71% 0.067 254);
+  --color-primary-400: oklch(59% 0.082 254);
+  --color-primary-500: oklch(46% 0.082 254);
+  --color-primary-600: oklch(35% 0.073 254);
+  --color-primary-700: oklch(28% 0.064 254);
+  --color-primary-800: oklch(21% 0.053 254);
+  --color-primary-900: oklch(14% 0.038 254);
+
+  --color-success-500: oklch(63% 0.178 142);
+  --color-success-600: oklch(55% 0.178 142);
+  --color-warning-500: oklch(72% 0.181  47);
+  --color-warning-600: oklch(64% 0.181  47);
+  --color-error-500:   oklch(63% 0.224  27);
+  --color-error-600:   oklch(55% 0.224  27);
+
+  /* ─── Cairo Dusk — M3 surface palette (dark theme) ───────────────────────── */
+  --color-surface: #16130c;
+  --color-surface-dim: #16130c;
+  --color-surface-bright: #3d3930;
+  --color-surface-container-lowest: #110e07;
+  --color-surface-container-low: #1e1b14;
+  --color-surface-container: #221f17;
+  --color-surface-container-high: #2d2a21;
+  --color-surface-container-highest: #38342c;
+  --color-on-surface: #e9e2d5;
+  --color-on-surface-variant: #c6c6cc;
+  --color-inverse-surface: #e9e2d5;
+  --color-inverse-on-surface: #343027;
+  --color-outline: #909096;
+  --color-outline-variant: #45474c;
+  --color-surface-tint: #c2c6d5;
+  --color-surface-variant: #38342c;
+
+  /* ─── Cairo Dusk — M3 role palettes ──────────────────────────────────────── */
+  --color-primary: #c2c6d5;
+  --color-on-primary: #2b303c;
+  --color-primary-container: #161b26;
+  --color-on-primary-container: #7f8391;
+  --color-inverse-primary: #595e6b;
+
+  --color-secondary: #ffb5a0;
+  --color-on-secondary: #5f1500;
+  --color-secondary-container: #ac2d00;
+  --color-on-secondary-container: #ffc8b9;
+
+  --color-tertiary: #89d7a8;
+  --color-on-tertiary: #003920;
+  --color-tertiary-container: #002010;
+  --color-on-tertiary-container: #459268;
+
+  --color-error: #ffb4ab;
+  --color-on-error: #690005;
+  --color-error-container: #93000a;
+  --color-on-error-container: #ffdad6;
+
+  --color-primary-fixed: #dee2f2;
+  --color-primary-fixed-dim: #c2c6d5;
+  --color-on-primary-fixed: #171c27;
+  --color-on-primary-fixed-variant: #424753;
+
+  --color-secondary-fixed: #ffdbd1;
+  --color-secondary-fixed-dim: #ffb5a0;
+  --color-on-secondary-fixed: #3b0900;
+  --color-on-secondary-fixed-variant: #872200;
+
+  --color-tertiary-fixed: #a4f4c2;
+  --color-tertiary-fixed-dim: #89d7a8;
+  --color-on-tertiary-fixed: #002111;
+  --color-on-tertiary-fixed-variant: #005231;
+
+  /* ─── Cairo Dusk — Brand accent palette ──────────────────────────────────── */
+  --color-ember: #EC5A2E;
+  --color-obsidian: #161B26;
+  --color-linen: #FBF8F2;
+  --color-pistachio: #89D7A8;
+
+  /* ─── Cairo Dusk — Category palette (cat-*) ──────────────────────────────── */
+  --color-cat-food: #F59E0B;
+  --color-cat-transport: #3B82F6;
+  --color-cat-supplies: #A78BFA;
+  --color-cat-venue: #EC4899;
+  --color-cat-equipment: #22D3EE;
+  --color-cat-printing: #FBBF24;
+  --color-cat-staff: #34D399;
+  --color-cat-other: #9CA3AF;
+
+  /* ─── Cairo Dusk — Typography ────────────────────────────────────────────── */
+  --font-display: "IBM Plex Sans", "Noto Sans Arabic", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Noto Sans Arabic", system-ui, sans-serif;
+
+  --text-display: 3rem;
+  --text-display--line-height: 3.5rem;
+  --text-display--letter-spacing: -0.02em;
+  --text-display--font-weight: 700;
+
+  --text-headline-lg: 2rem;
+  --text-headline-lg--line-height: 2.5rem;
+  --text-headline-lg--letter-spacing: -0.01em;
+  --text-headline-lg--font-weight: 600;
+
+  --text-headline-lg-mobile: 1.5rem;
+  --text-headline-lg-mobile--line-height: 2rem;
+  --text-headline-lg-mobile--letter-spacing: 0;
+  --text-headline-lg-mobile--font-weight: 600;
+
+  --text-headline-md: 1.25rem;
+  --text-headline-md--line-height: 1.75rem;
+  --text-headline-md--letter-spacing: 0;
+  --text-headline-md--font-weight: 600;
+
+  --text-body-lg: 1.125rem;
+  --text-body-lg--line-height: 1.75rem;
+  --text-body-lg--letter-spacing: 0;
+  --text-body-lg--font-weight: 400;
+
+  --text-body-md: 1rem;
+  --text-body-md--line-height: 1.5rem;
+  --text-body-md--letter-spacing: 0;
+  --text-body-md--font-weight: 400;
+
+  --text-label-lg: 0.875rem;
+  --text-label-lg--line-height: 1.25rem;
+  --text-label-lg--letter-spacing: 0.02em;
+  --text-label-lg--font-weight: 600;
+
+  --text-label-md: 0.75rem;
+  --text-label-md--line-height: 1rem;
+  --text-label-md--letter-spacing: 0.04em;
+  --text-label-md--font-weight: 500;
+
+  --text-code: 0.875rem;
+  --text-code--line-height: 1.25rem;
+  --text-code--letter-spacing: 0;
+  --text-code--font-weight: 400;
+
+  /* ─── Cairo Dusk — Radius tokens ─────────────────────────────────────────── */
+  --radius-sm: 0.125rem;
+  --radius-DEFAULT: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-full: 9999px;
+
+  /* ─── Cairo Dusk — Spacing aliases ─────────────────────────────────────────
+     Per data-model.md §4 and phase-1-foundation.md §2, the named spacing scale
+     (xs/sm/md/lg/xl/2xl) already aligns with Tailwind v4's default 4px base —
+     no rename needed. We avoid defining --spacing-* here because doing so
+     overrides Tailwind's max-w-sm/md/lg/xl/2xl utilities, collapsing layouts
+     (e.g. LoginPage's max-w-sm form went from 24rem to 0.5rem). */
+  --spacing-gutter: 1rem;
+  --spacing-margin-mobile: 1rem;
+  --spacing-margin-desktop: 2rem;
+}
+
+/* ─── Semantic surface/text tokens (light/dark mode via CSS vars) ─────────── */
+@theme inline {
+  --color-surface-primary:   var(--surface-primary);
+  --color-surface-secondary: var(--surface-secondary);
+  --color-surface-elevated:  var(--surface-elevated);
+  --color-content-primary:   var(--text-primary);
+  --color-content-secondary: var(--text-secondary);
+  --color-content-tertiary:  var(--text-secondary);
+  --color-content-error:     var(--color-error-600);
+  --color-border-default:    var(--border-default);
+
+  /* Legacy accent / status aliases (used by Login/Forgot/Reset/Setup pages,
+     OnboardingOverlay, BiometricEnrollPrompt). Map onto the existing palette
+     so pre-Phase-3 pages render correctly until they migrate to primitives. */
+  --color-bg-secondary:      var(--surface-secondary);
+  --color-accent-default:    var(--color-primary-600);
+  --color-accent-hover:      var(--color-primary-700);
+  --color-success-default:   var(--color-success-600);
+  --color-success-bg:        color-mix(in oklch, var(--color-success-500) 12%, var(--surface-primary));
+  --color-error-default:     var(--color-error-600);
+  --color-error-bg:          color-mix(in oklch, var(--color-error-500) 12%, var(--surface-primary));
+}
